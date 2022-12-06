@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests {
-    use interval::interval::{Endpoint, Interval, IntervalSetOr};
+    use interval::{Endpoint, Interval, IntervalSetOr};
     fn ni<T, V>(left: &Endpoint<T>, right: &Endpoint<T>, value: &V) -> Interval<T, V>
     where
         T: Clone,
@@ -25,7 +25,7 @@ mod tests {
 
     #[test]
     fn interval_overlaps() {
-        use interval::interval::Endpoint::*;
+        use interval::Endpoint::*;
         for p1 in [Open(1), Closed(1)] {
             for p2 in [Closed(2), Open(2)] {
                 for p3 in [Open(3), Closed(3)] {
@@ -150,5 +150,31 @@ mod tests {
         let i1 = iter_or_gen((&o1, &o2), (&c2, &c2));
         let v1 = vec![ni(&o1, &o2, &tf), ni(&c2, &c2, &ft)];
         assert_eq!(i1, v1);
+    }
+
+    #[test]
+    fn test_compile() {
+        use interval::IntervalSet;
+        use interval::IntoIntervalSet;
+        let ita = Interval::new_open_closed(1, 3, ()).into_interval_set();
+        let itb = Interval::new_open_closed(2, 4, ()).into_interval_set();
+
+        fn fun(a: Option<&()>, b: Option<&()>) -> Option<u32> {
+            let mut r = 0;
+            if a.is_some() {
+                r += 1;
+            }
+            if b.is_some() {
+                r += 1;
+            }
+            if r > 0 {
+                Some(r)
+            } else {
+                None
+            }
+        }
+
+        let mut itor = IntervalSetOr::new(ita, itb, fun);
+        itor.next_interval();
     }
 }

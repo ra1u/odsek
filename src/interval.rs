@@ -4,11 +4,222 @@ use core::cmp::PartialOrd;
 use core::iter::Iterator;
 use core::option::Option;
 
+/*
+trait GetRef {
+    type Ref;
+    fn get_ref<'a>(&'a self) -> &'a Self::Ref;
+}
+*/
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Endpoint<E> {
     Open(E),
     Closed(E),
 }
+
+/*
+impl<E> GetRef for Endpoint<E> {
+    type Ref  = E;
+    fn get_ref<'x>(&'x self) -> &'x E{
+        match& self {
+            Endpoint::Open(x) => x,
+            Endpoint::Closed(x) => x,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LR<E> {
+    Left(E),
+    Right(E)
+}
+
+impl<E> GetRef for LR<E> {
+    type Ref  = E;
+    fn get_ref<'x>(&'x self) -> &'x E{
+        match& self {
+            LR::Left(x) => x,
+            LR::Right(x) => x,
+        }
+    }
+}
+
+
+impl<E> LR<Endpoint<E>> {
+    pub fn get_ref_lre<'x>(&'x self) -> &'x E{
+        self.get_ref().get_ref()
+    }
+}
+*/
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct IntervalX<T, V> {
+    left_endpoint: Endpoint<T>,
+    right_endpoint: Endpoint<T>,
+    value: V,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LeftT<T> {
+    Left(T),
+}
+
+use LeftT::*;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum RightT<T> {
+    Right(T),
+}
+use RightT::*;
+
+impl<T, V> IntervalX<T, V>
+where
+    T: Clone,
+{
+    pub fn left(&self) -> LeftT<Endpoint<T>> {
+        Left(self.left_endpoint.clone())
+    }
+    pub fn right(&self) -> RightT<Endpoint<T>> {
+        Right(self.left_endpoint.clone())
+    }
+}
+
+// Left Left
+impl<T> PartialOrd<LeftT<Endpoint<T>>> for LeftT<Endpoint<T>>
+where
+    T: PartialOrd,
+{
+    fn partial_cmp(&self, other: &LeftT<Endpoint<T>>) -> Option<Ordering> {
+        let Left(ref a) = self;
+        let Left(ref b) = other;
+        use Endpoint::*;
+        use Ordering::*;
+        match a {
+            Open(x) => match b {
+                Open(y) => x.partial_cmp(y),
+                Closed(y) => match x.partial_cmp(y).unwrap() {
+                    Less => Some(Less),
+                    Equal => Some(Greater),
+                    Greater => Some(Greater),
+                },
+            },
+            Closed(x) => match b {
+                Open(y) => match x.partial_cmp(y).unwrap() {
+                    Less => Some(Less),
+                    Equal => Some(Less),
+                    Greater => Some(Greater),
+                },
+                Closed(y) => x.partial_cmp(y),
+            },
+        }
+    }
+}
+
+// Right Right
+impl<T> PartialOrd<RightT<Endpoint<T>>> for RightT<Endpoint<T>>
+where
+    T: PartialOrd,
+{
+    fn partial_cmp(&self, other: &RightT<Endpoint<T>>) -> Option<Ordering> {
+        let Right(ref a) = self;
+        let Right(ref b) = other;
+        use Endpoint::*;
+        use Ordering::*;
+        match a {
+            Open(x) => match b {
+                Open(y) => x.partial_cmp(y),
+                Closed(y) => match x.partial_cmp(y).unwrap() {
+                    Less => Some(Less),
+                    Equal => Some(Less),
+                    Greater => Some(Greater),
+                },
+            },
+            Closed(x) => match b {
+                Open(y) => match x.partial_cmp(y).unwrap() {
+                    Less => Some(Less),
+                    Equal => Some(Greater),
+                    Greater => Some(Greater),
+                },
+                Closed(y) => x.partial_cmp(y),
+            },
+        }
+    }
+}
+
+// Right Left
+impl<T> PartialEq<LeftT<Endpoint<T>>> for RightT<Endpoint<T>>
+where
+    T: PartialEq,
+{
+    fn eq(&self, other: &LeftT<Endpoint<T>>) -> bool {
+        let Right(ref a) = self;
+        let Left(ref b) = other;
+        match a == b {
+            false => false,
+            true => {
+                // L ==  R only when both are close
+                a.is_close() // b is also close here
+            }
+        }
+    }
+}
+
+impl<T> PartialOrd<LeftT<Endpoint<T>>> for RightT<Endpoint<T>>
+where
+    T: PartialOrd,
+{
+    fn partial_cmp(&self, other: &LeftT<Endpoint<T>>) -> Option<Ordering> {
+        let Right(ref a) = self;
+        let Left(ref b) = other;
+        use Endpoint::*;
+        use Ordering::*;
+        match a.unwrap_ref().partial_cmp(b.unwrap_ref()).unwrap() {
+            Less => Some(Less),
+            Greater => Some(Greater),
+            Equal => match a {
+                Open(_) => match b {
+                    Open(_) => Some(Less),
+                    Closed(_) => Some(Less),
+                },
+                Closed(_) => match b {
+                    Open(_) => Some(Less),
+                    Closed(_) => Some(Equal),
+                },
+            },
+        }
+    }
+}
+
+impl<T> PartialEq<RightT<Endpoint<T>>> for LeftT<Endpoint<T>>
+where
+    T: PartialEq,
+{
+    fn eq(&self, other: &RightT<Endpoint<T>>) -> bool {
+        !other.eq(self)
+    }
+}
+
+impl<T> PartialOrd<RightT<Endpoint<T>>> for LeftT<Endpoint<T>>
+where
+    T: PartialOrd,
+{
+    fn partial_cmp(&self, other: &RightT<Endpoint<T>>) -> Option<Ordering> {
+        use Ordering::*;
+        match other.partial_cmp(self).unwrap() {
+            Less => Some(Greater),
+            Equal => Some(Equal),
+            Greater => Some(Less),
+        }
+    }
+}
+
+/*
+impl>'a,E>  LR<Endpoint<E>> {
+    get_ref(&self) -> &'a E {
+
+    }
+}
+*/
 
 impl<E> Endpoint<E> {
     pub fn is_open(&self) -> bool {
@@ -132,8 +343,8 @@ impl<T, V> Interval<T, V> {
         Interval { left, right, value }
     }
 
-    pub fn iter(self) -> IntervalSingle<T, V> {
-        IntervalSingle {
+    pub fn iter(self) -> IntervalSetSingle<T, V> {
+        IntervalSetSingle {
             interval: Some(self),
         }
     }
@@ -198,14 +409,14 @@ pub struct IntervalSetIter<I> {
     iter: I,
 }
 
-pub trait IntervalSetIterT {
-    type Iter;
-    fn into_interval(self) -> IntervalSetIter<Self::Iter>;
+pub trait IntoIntervalSet {
+    type Set;
+    fn into_interval_set(self) -> Self::Set;
 }
 
-impl<I: Iterator> IntervalSetIterT for I {
-    type Iter = Self;
-    fn into_interval(self) -> IntervalSetIter<Self> {
+impl<I: Iterator> IntoIntervalSet for I {
+    type Set = IntervalSetIter<Self>;
+    fn into_interval_set(self) -> IntervalSetIter<Self> {
         IntervalSetIter { iter: self }
     }
 }
@@ -261,11 +472,11 @@ impl<T,V, I > Iterator for I
 }
 */
 
-pub struct IntervalSingle<T, V> {
+pub struct IntervalSetSingle<T, V> {
     interval: Option<Interval<T, V>>,
 }
 
-impl<T, V> IntervalSet for IntervalSingle<T, V> {
+impl<T, V> IntervalSet for IntervalSetSingle<T, V> {
     type Position = T;
     type Value = V;
     fn next_interval(&mut self) -> Option<Interval<T, V>> {
@@ -273,41 +484,19 @@ impl<T, V> IntervalSet for IntervalSingle<T, V> {
     }
 }
 
-impl<T, V> Iterator for IntervalSingle<T, V> {
+impl<T, V> Iterator for IntervalSetSingle<T, V> {
     type Item = Interval<T, V>;
     fn next(&mut self) -> Option<Self::Item> {
         self.next_interval()
     }
 }
 
-/*
-impl<T, V> IntervalSet for IntervalSingle<T, V> {
-    type Position = T;
-    type Value = V;
-    fn next_interval(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
-        self.interval.take()
+impl<T, V> IntoIntervalSet for Interval<T, V> {
+    type Set = IntervalSetSingle<T, V>;
+    fn into_interval_set(self) -> IntervalSetSingle<T, V> {
+        self.iter()
     }
 }
-*/
-
-/*
-impl<T: PartialOrd + Copy, V> IntervalSet for IntervalSingle<T, V> {
-    type Position = T;
-    type Value = V;
-    fn next_interval(&mut self) -> Option<Interval<T, V>> {
-        self.interval.take()
-    }
-}
-*/
-
-/*
-impl<T,V,I>  Iterator for IntervalSetIter<T,V,I> where I : Iterator<Item = Interval<T, V>> {
-    type Item = Interval<T, V>;
-    fn next(&mut self) -> Option<Self::Item> {
-        self.iter.next()
-    }
-}
-*/
 
 struct IntervalCache<I: IntervalSet> {
     inter: Option<I>,
@@ -592,35 +781,3 @@ where
         self.next_interval()
     }
 }
-
-/*
-#[allow(dead_code)]
-fn test_compile() {
-    let ita = IntervalSingle {
-        interval: Some(Interval::new_open_closed(1, 3, ())),
-    };
-
-    let itb = IntervalSingle {
-        interval: Some(Interval::new_open_closed(2, 4, ())),
-    };
-
-    fn fun(a: Option<&()>, b: Option<&()>) -> Option<u32> {
-        let mut r = 0;
-        if a.is_some() {
-            r += 1;
-        }
-        if b.is_some() {
-            r += 1;
-        }
-        if r > 0 {
-            Some(r)
-        } else {
-            None
-        }
-    }
-
-    let mut itor = IntervalSetOr::new(ita, itb, fun);
-
-    itor.next_interval();
-}
-*/

@@ -1,0 +1,104 @@
+use core::clone::Clone;
+
+use core::option::Option;
+
+use core::cmp::Ordering;
+use core::cmp::PartialOrd;
+
+use crate::interval0::*;
+use crate::intervals::*;
+
+/*
+impl>'a,E>  LR<Endpoint<E>> {
+    get_ref(&self) -> &'a E {
+
+    }
+}
+*/
+
+pub struct IntervalsOr<Ia, Ib> {
+    i_a: Ia,
+    i_b: Ib,
+}
+
+impl<Ia, Ib> IntervalsOr<Ia, Ib> {
+    pub fn new(i_a: Ia, i_b: Ib) -> Self {
+        Self { i_a, i_b }
+    }
+}
+
+impl<Ia, Ib, T> Intervals for IntervalsOr<Ia, Ib>
+where
+    Ia: Intervals<Position = T>,
+    Ib: Intervals<Position = T>,
+    T: PartialOrd + Clone,
+    Ia::Value: Copy,
+    Ib::Value: Copy,
+{
+    type Position = T;
+    type Value = (Option<Ia::Value>, Option<Ib::Value>);
+    fn peek_head(&self) -> Option<Interval<Self::Position, Self::Value>> {
+        //self.i_a.peek_head()
+        let ha = self.i_a.peek_head();
+        let hb = self.i_b.peek_head();
+        match ha {
+            None => match hb {
+                None => None,
+                Some(b) => Some(Interval::new_lr(
+                    b.left(),
+                    b.right(),
+                    (None, Some(b.value())),
+                )),
+            },
+            Some(a) => match hb {
+                None => Some(Interval::new_lr(
+                    a.left(),
+                    a.right(),
+                    (Some(a.value()), None),
+                )),
+                Some(b) => {
+                    let al = a.left();
+                    let bl = b.left();
+                    let ar = a.right();
+                    let br = b.right();
+                    use Ordering::*;
+                    match al.partial_cmp(&bl).unwrap() {
+                        Less => {
+                            if ar <= bl {
+                                Some(Interval::new_lr(al, ar, (Some(a.value()), None)))
+                            } else {
+                                Some(Interval::new_lr(
+                                    al,
+                                    bl.into_right(),
+                                    (Some(a.value()), None),
+                                ))
+                            }
+                        }
+                        Equal => {
+                            if ar <= br {
+                                Some(Interval::new_lr(al, ar, (Some(a.value()), Some(b.value()))))
+                            } else {
+                                Some(Interval::new_lr(al, br, (Some(a.value()), Some(b.value()))))
+                            }
+                        }
+                        Greater => {
+                            if br <= al {
+                                Some(Interval::new_lr(bl, br, (None, Some(b.value()))))
+                            } else {
+                                Some(Interval::new_lr(
+                                    bl,
+                                    al.into_right(),
+                                    (None, Some(b.value())),
+                                ))
+                            }
+                        }
+                    }
+                }
+            },
+        }
+    }
+    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+        self.i_a.forward(pos.clone());
+        self.i_b.forward(pos);
+    }
+}
