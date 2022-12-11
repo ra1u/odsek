@@ -117,17 +117,17 @@ pub struct IntervalsFromIterator<Itr, T, V> {
     //pos: LeftT<Endpoint<T>>,
 }
 
-impl <Itr, T, V> IntervalsFromIterator<Itr, T, V> {
-	pub fn new(it : Itr ) -> IntervalsFromIterator<Itr,T,V>
-		where Itr : Iterator<Item = Interval<T, V>>
-	{
-		
-		let r = IntervalsFromIterator {
-			iter : it,
-			cache : None,
-		};
-		r
-	}
+impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
+    pub fn new(it: Itr) -> IntervalsFromIterator<Itr, T, V>
+    where
+        Itr: Iterator<Item = Interval<T, V>>,
+    {
+        let r = IntervalsFromIterator {
+            iter: it,
+            cache: None,
+        };
+        r
+    }
 }
 
 impl<Itr, T, V> Intervals for IntervalsFromIterator<Itr, T, V>
@@ -147,10 +147,9 @@ where
                 if pos <= cache.right() {
                     return;
                 }
+            } else {
+                return;
             }
-			else {
-				return;
-			}
             self.cache = self.iter.next();
         }
     }

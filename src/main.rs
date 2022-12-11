@@ -90,9 +90,26 @@ pub fn main_5() {
     }
 }
 
+
+pub fn main_6() {
+    use interval::or::*;
+    use interval::intervals::*;
+	use interval::interval::Interval;
+
+	/*
+	let ia = IntervalsSingle::new(Interval::new_closed_closed(1, 5, ()));
+	let ib = IntervalsSingle::new(Interval::new_closed_closed(2, 8, ()));
+
+	let iab = ia | ib;
+    */
+	
+}
+
+
 pub fn main() {
     //testy()
     //main_3()
     //main_4()
-    main_5()
+    //main_5()
+    main_6()
 }
