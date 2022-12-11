@@ -192,7 +192,7 @@ where
     T: PartialEq,
 {
     fn eq(&self, other: &RightT<Endpoint<T>>) -> bool {
-        !other.eq(self)
+        other.eq(self)
     }
 }
 
@@ -231,6 +231,16 @@ impl<E> Endpoint<E> {
         match self {
             Endpoint::Open(a) => Endpoint::Closed(a),
             Endpoint::Closed(a) => Endpoint::Open(a),
+        }
+    }
+
+    pub fn toggle_ref(&self) -> Self
+    where
+        E: Clone,
+    {
+        match self {
+            Endpoint::Open(a) => Endpoint::Closed(a.clone()),
+            Endpoint::Closed(a) => Endpoint::Open(a.clone()),
         }
     }
 }

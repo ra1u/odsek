@@ -90,21 +90,24 @@ pub fn main_5() {
     }
 }
 
-
 pub fn main_6() {
-    use interval::or::*;
+    use interval::interval0::Endpoint::*;
+    use interval::interval0::Interval;
     use interval::intervals::*;
-	use interval::interval::Interval;
+    use interval::or::*;
 
-	/*
-	let ia = IntervalsSingle::new(Interval::new_closed_closed(1, 5, ()));
-	let ib = IntervalsSingle::new(Interval::new_closed_closed(2, 8, ()));
+    let ia = Interval::new(Closed(1), Closed(5), ());
+    let ib = Interval::new(Closed(2), Closed(8), ());
 
-	let iab = ia | ib;
-    */
-	
+    let ia = IntervalsSingle::new(ia);
+    let ib = IntervalsSingle::new(ib);
+
+    let iab = ib | ia;
+
+    for i in iab.into_iter() {
+        println!("{:?}", i);
+    }
 }
-
 
 pub fn main() {
     //testy()
