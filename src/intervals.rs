@@ -1,10 +1,10 @@
-use crate::interval0::*;
+use crate::interval::*;
 use core::iter::Iterator;
 
 pub trait Intervals {
     type Position;
     type Value;
-    fn peek_head(&self) -> Option<Interval<Self::Position, Self::Value>>;
+    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>>;
     fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>);
 
     /* extra metods */
@@ -46,7 +46,7 @@ where
 {
     type Position = T;
     type Value = V;
-    fn peek_head(&self) -> Option<Interval<T, V>> {
+    fn peek_head(&mut self) -> Option<Interval<T, V>> {
         let pos = self.pos.clone().unwrap_or(self.v.left());
         let left = if self.v.left() <= pos {
             pos
@@ -80,7 +80,7 @@ where
 {
     type Position = T;
     type Value = Out;
-    fn peek_head(&self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
         let v = self.it.peek_head()?;
         Some(Interval::new_lr(
             v.left(),
@@ -114,7 +114,6 @@ where
 pub struct IntervalsFromIterator<Itr, T, V> {
     iter: Itr,
     cache: Option<Interval<T, V>>,
-    //pos: LeftT<Endpoint<T>>,
 }
 
 impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
@@ -138,7 +137,7 @@ where
 {
     type Position = T;
     type Value = V;
-    fn peek_head(&self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
         return self.cache.clone();
     }
     fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {

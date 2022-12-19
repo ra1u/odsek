@@ -1,7 +1,7 @@
 use core::cmp::Ordering;
 use core::cmp::PartialOrd;
 
-use crate::interval0::*;
+use crate::interval::*;
 use crate::intervals::*;
 
 #[cfg(feature = "operators")]
@@ -29,7 +29,7 @@ where
 {
     type Position = T;
     type Value = (Option<Ia::Value>, Option<Ib::Value>);
-    fn peek_head(&self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
         //self.i_a.peek_head()
         let ha = self.i_a.peek_head();
         let hb = self.i_b.peek_head();
