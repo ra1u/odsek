@@ -349,8 +349,8 @@ mod tests {
         }
 
         // create 2 vectors of intervals
-        let va = vec![cc(1, 3, "A1"), co(5, 7, "A2"), oc(9, 11, "A3")];
-        let vb = vec![oo(2, 8, "B1"), cc(10, 12, "B2")];
+        let va = vec![cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
+        let vb = vec![oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
         // convert vectors into intervals
         let ia = IntervalsFromIterator::new(va.into_iter());
@@ -366,9 +366,9 @@ mod tests {
             vc,
             vec!(
                 oc(2, 3, ("A1", "B1")),
-                co(5, 7, ("A2", "B1")),
-                oc(9, 10, ("A3", "B1")),
-                cc(10, 11, ("A3", "B2")),
+                co(4, 6, ("A2", "B1")),
+                co(6, 7, ("A2", "B2")),
+                oc(9, 11, ("A3", "B2")),
             )
         );
     }

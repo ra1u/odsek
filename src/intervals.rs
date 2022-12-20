@@ -112,7 +112,7 @@ where
 }
 
 pub struct IntervalsFromIterator<Itr, T, V> {
-    iter: Itr,
+    iter: Option<Itr>,
     cache: Option<Interval<T, V>>,
 }
 
@@ -122,7 +122,7 @@ impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
         Itr: Iterator<Item = Interval<T, V>>,
     {
         let r = IntervalsFromIterator {
-            iter: it,
+            iter: Some(it),
             cache: None,
         };
         r
@@ -138,18 +138,38 @@ where
     type Position = T;
     type Value = V;
     fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
-        return self.cache.clone();
+        if self.cache.is_none() {
+            if let Some(ref mut iter) = self.iter {
+                self.cache = iter.next();
+                if self.cache.is_none() {
+                    self.iter = None;
+                }
+            }
+        }
+        self.cache.clone()
     }
     fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
         loop {
-            if let Some(ref cache) = self.cache {
+            // check if in cache
+            if let Some(ref mut cache) = self.cache {
                 if pos <= cache.right() {
+                    if cache.left() < pos {
+                        cache.left_endpoint = pos;
+                    }
                     return;
                 }
-            } else {
+            } 
+            // pop from iterator
+            if let Some(ref  mut iter) = self.iter {
+                self.cache = iter.next();
+                if self.cache.is_none() {
+                    self.iter = None;
+                    return;
+                }
+            }
+            else {
                 return;
             }
-            self.cache = self.iter.next();
         }
     }
 }
