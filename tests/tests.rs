@@ -238,6 +238,7 @@ mod tests {
         assert_eq!(i1, v1);
     }
 
+	
     /// merge LeftT and RightT into merged type Either
     #[derive(Clone, Debug)]
     enum Either<T> {
@@ -264,9 +265,11 @@ mod tests {
         }
     }
 
+
+	
     impl<T> PartialOrd for Either<Endpoint<T>>
     where
-        T: PartialOrd + Clone,
+        T: Ord + Clone,
     {
         fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
             match self {
@@ -281,7 +284,7 @@ mod tests {
             }
         }
     }
-
+	
     #[test]
     fn test_enpoint_cmp_and_eq() {
         fn lc(i: i32) -> Either<Endpoint<i32>> {
@@ -369,6 +372,49 @@ mod tests {
                 co(4, 6, ("A2", "B1")),
                 co(6, 7, ("A2", "B2")),
                 oc(9, 11, ("A3", "B2")),
+            )
+        );
+    }
+
+    #[test]
+    fn test_and_vec_ref() {
+        fn cc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
+            Interval::new(Endpoint::Closed(a), Endpoint::Closed(b), v)
+        }
+        // create open interval (a,b) conating value s
+        fn oo<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
+            Interval::new(Endpoint::Open(a), Endpoint::Open(b), v)
+        }
+        // create half-open interval [a,b) conating value s
+        fn co<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
+            Interval::new(Endpoint::Closed(a), Endpoint::Open(b), v)
+        }
+        // create half-open interval (a,b] conating value s
+        fn oc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
+            Interval::new(Endpoint::Open(a), Endpoint::Closed(b), v)
+        }
+
+        // create 2 vectors of intervals
+        let va = vec![cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
+        let vb = vec![oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
+
+        // convert vectors into intervals
+        let ia = IntervalsFromIterator::new(va.iter().map(|x| x.ref_val()));
+        let ib = IntervalsFromIterator::new(vb.iter().map(|x| x.ref_val()));
+
+        // compose two intervals applying union operation
+        let ic = ia & ib;
+        // convert into vector of intervals
+        let vc = ic.into_iter().collect::<Vec<_>>();
+
+        // check result
+        assert_eq!(
+            vc,
+            vec!(
+                oc(2, 3, (&"A1", &"B1")),
+                co(4, 6, (&"A2", &"B1")),
+                co(6, 7, (&"A2", &"B2")),
+                oc(9, 11, (&"A3", &"B2")),
             )
         );
     }

@@ -1,5 +1,5 @@
 use core::cmp::Ordering;
-use core::cmp::PartialOrd;
+use core::cmp::Ord;
 
 use crate::interval::*;
 use crate::intervals::*;
@@ -23,7 +23,7 @@ impl<Ia, Ib, T> Intervals for IntervalsOr<Ia, Ib>
 where
     Ia: Intervals<Position = T>,
     Ib: Intervals<Position = T>,
-    T: PartialOrd + Clone,
+    T: Ord + Clone,
     Ia::Value: Copy,
     Ib::Value: Copy,
 {

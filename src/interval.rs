@@ -1,5 +1,6 @@
 use core::cmp::Ordering;
 use core::cmp::PartialOrd;
+use core::cmp::Ord;
 
 /// Endpoint can be either [Open](enum.Endpoint.html#variant.Open)
 /// or [Closed](enum.Endpoint.html#variant.Closed)
@@ -60,9 +61,13 @@ impl<T, V> Interval<T, V> {
     {
         self.value
     }
-}
-
-impl<T, V> Interval<T, V> {
+	pub fn ref_val(&self) -> Interval<T, &V>
+    where
+		T: Clone,
+    {
+        Interval::new_lr(self.left_endpoint.clone(),self.right_endpoint.clone(),&self.value)
+    }
+	
     pub fn new(left_endpoint: Endpoint<T>, right_endpoint: Endpoint<T>, value: V) -> Self {
         Interval {
             left_endpoint: Left(left_endpoint),
@@ -96,7 +101,7 @@ impl<T> RightT<Endpoint<T>> {
 // Left Left
 impl<T> PartialOrd<LeftT<Endpoint<T>>> for LeftT<Endpoint<T>>
 where
-    T: PartialOrd,
+    T: Ord,
 {
     fn partial_cmp(&self, other: &LeftT<Endpoint<T>>) -> Option<Ordering> {
         let Left(ref a) = self;
@@ -105,20 +110,20 @@ where
         use Ordering::*;
         match a {
             Open(x) => match b {
-                Open(y) => x.partial_cmp(y),
-                Closed(y) => match x.partial_cmp(y).unwrap() {
+                Open(y) => Some(x.cmp(y)),
+                Closed(y) => match x.cmp(y) {
                     Less => Some(Less),
                     Equal => Some(Greater),
                     Greater => Some(Greater),
                 },
             },
             Closed(x) => match b {
-                Open(y) => match x.partial_cmp(y).unwrap() {
+                Open(y) => match x.cmp(y) {
                     Less => Some(Less),
                     Equal => Some(Less),
                     Greater => Some(Greater),
                 },
-                Closed(y) => x.partial_cmp(y),
+                Closed(y) => Some(x.cmp(y)),
             },
         }
     }
@@ -127,7 +132,7 @@ where
 // Right Right
 impl<T> PartialOrd<RightT<Endpoint<T>>> for RightT<Endpoint<T>>
 where
-    T: PartialOrd,
+    T: Ord,
 {
     fn partial_cmp(&self, other: &RightT<Endpoint<T>>) -> Option<Ordering> {
         let Right(ref a) = self;
@@ -136,20 +141,20 @@ where
         use Ordering::*;
         match a {
             Open(x) => match b {
-                Open(y) => x.partial_cmp(y),
-                Closed(y) => match x.partial_cmp(y).unwrap() {
+                Open(y) => Some(x.cmp(y)),
+                Closed(y) => match x.cmp(y) {
                     Less => Some(Less),
                     Equal => Some(Less),
                     Greater => Some(Greater),
                 },
             },
             Closed(x) => match b {
-                Open(y) => match x.partial_cmp(y).unwrap() {
+                Open(y) => match x.cmp(y) {
                     Less => Some(Less),
                     Equal => Some(Greater),
                     Greater => Some(Greater),
                 },
-                Closed(y) => x.partial_cmp(y),
+                Closed(y) => Some(x.cmp(y)),
             },
         }
     }
@@ -166,8 +171,8 @@ where
         match a == b {
             false => false,
             true => {
-                // L ==  R only when both are close
-                a.is_close() // b is also close here
+                // L == R only when both are close
+                a.is_close() && b.is_close()
             }
         }
     }
@@ -175,14 +180,14 @@ where
 
 impl<T> PartialOrd<LeftT<Endpoint<T>>> for RightT<Endpoint<T>>
 where
-    T: PartialOrd,
+    T: Ord,
 {
     fn partial_cmp(&self, other: &LeftT<Endpoint<T>>) -> Option<Ordering> {
         let Right(ref a) = self;
         let Left(ref b) = other;
         use Endpoint::*;
         use Ordering::*;
-        match a.unwrap_ref().partial_cmp(b.unwrap_ref()).unwrap() {
+        match a.unwrap_ref().cmp(b.unwrap_ref()) {
             Less => Some(Less),
             Greater => Some(Greater),
             Equal => match a {
@@ -199,7 +204,7 @@ where
     }
 }
 
-// LEft Right
+// Left Right
 impl<T> PartialEq<RightT<Endpoint<T>>> for LeftT<Endpoint<T>>
 where
     T: PartialEq,
@@ -211,7 +216,7 @@ where
 
 impl<T> PartialOrd<RightT<Endpoint<T>>> for LeftT<Endpoint<T>>
 where
-    T: PartialOrd,
+    T: Ord,
 {
     fn partial_cmp(&self, other: &RightT<Endpoint<T>>) -> Option<Ordering> {
         use Ordering::*;

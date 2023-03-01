@@ -32,7 +32,6 @@ pub struct IntervalsSingle<T, V> {
     v: Interval<T, V>,
     pos: Option<LeftT<Endpoint<T>>>,
 }
-
 impl<T, V> IntervalsSingle<T, V> {
     pub fn new(v: Interval<T, V>) -> Self {
         Self { v, pos: None }
@@ -41,7 +40,7 @@ impl<T, V> IntervalsSingle<T, V> {
 
 impl<T, V> Intervals for IntervalsSingle<T, V>
 where
-    T: Clone + PartialOrd,
+    T: Clone + Ord,
     V: Copy,
 {
     type Position = T;
@@ -106,7 +105,7 @@ where
     type Item = Interval<T, V>;
     fn next(&mut self) -> Option<Self::Item> {
         let r = self.it.peek_head()?;
-        self.it.forward(r.right().clone().into_left());
+        self.it.forward(r.right().into_left());
         Some(r)
     }
 }
@@ -132,7 +131,7 @@ impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
 impl<Itr, T, V> Intervals for IntervalsFromIterator<Itr, T, V>
 where
     Itr: Iterator<Item = Interval<T, V>>,
-    T: Clone + PartialOrd,
+    T: Clone + Ord,
     V: Copy,
 {
     type Position = T;
