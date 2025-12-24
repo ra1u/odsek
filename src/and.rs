@@ -1,0 +1,179 @@
+//use core::cmp::Ordering;
+use core::cmp::Ord;
+
+use crate::interval::*;
+use crate::intervals::*;
+
+#[cfg(feature = "operators")]
+use core::ops::BitAnd;
+
+/// Intervals returned when appliyng & opetaror on two Intervals
+///
+/// Lets say that 1st Intervals a is `Intervals<Position = T, Value = A>`
+/// and 2nd Intervals b is `Intervals<Position = T, Value = B>`
+/// Applying a & b reults in `Intervals<Position = T, Value = (A,B)>`
+/// ```
+/// use interval::*;
+///
+/// // create closed interval [a,b] conating value s
+/// fn cc<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
+///   Interval::new(Endpoint::Closed(a), Endpoint::Closed(b), v)
+/// }
+/// // create open interval (a,b) conating value s
+/// fn oo<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
+///   Interval::new(Endpoint::Open(a), Endpoint::Open(b), v)
+/// }
+/// // create half-open interval [a,b) conating value s
+/// fn co<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
+///   Interval::new(Endpoint::Closed(a), Endpoint::Open(b), v)
+/// }
+/// // create half-open interval (a,b] conating value s
+/// fn oc<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
+///   Interval::new(Endpoint::Open(a), Endpoint::Closed(b), v)
+/// }
+///
+/// // create 2 vectors of intervals
+/// let va = vec! [cc(1,3,"A1"),oc(5,6,"A2")];
+/// let vb = vec![oo(2,6,"B1"),co(6,8,"B2")];
+///
+/// // convert vectors into intervals
+/// let ia = IntervalsFromIterator::new(va.into_iter());
+/// let ib = IntervalsFromIterator::new(vb.into_iter());
+///
+/// // compose two intervals applying union operation
+/// let ic = ia & ib;
+/// // convert into vector of intervals
+/// let vc = ic.into_iter().collect::<Vec<_>>();
+///
+/// assert_eq!(vc, vec!(
+///   oc(2,3,("A1","B1")),
+///   oo(5,6,("A2","B1")),
+///   cc(6,6,("A2","B2")),
+/// ));
+/// ```
+
+pub struct IntervalsAnd<Ia, Ib> {
+    i_a: Ia,
+    i_b: Ib,
+}
+
+impl<Ia, Ib> IntervalsAnd<Ia, Ib> {
+    pub fn new(i_a: Ia, i_b: Ib) -> Self {
+        Self { i_a, i_b }
+    }
+}
+
+impl<Ia, Ib, T> Intervals for IntervalsAnd<Ia, Ib>
+where
+    Ia: Intervals<Position = T>,
+    Ib: Intervals<Position = T>,
+    T: Ord + Clone,
+    Ia::Value: Copy,
+    Ib::Value: Copy,
+{
+    type Position = T;
+    type Value = (Ia::Value, Ib::Value);
+    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
+        let mut ha = self.i_a.peek_head()?;
+        let mut hb = self.i_b.peek_head()?;
+        loop {
+            let left = if ha.left() <= hb.left() {
+                if ha.right() < hb.left() {
+                    self.i_a.forward(hb.left());
+                    ha = self.i_a.peek_head()?;
+                    continue;
+                }
+                hb.left()
+            } else {
+                if hb.right() < ha.left() {
+                    self.i_b.forward(ha.left());
+                    hb = self.i_b.peek_head()?;
+                    continue;
+                }
+                ha.left()
+            };
+
+            // right = min(ha.right(), hb.right())
+            let right = if ha.right() <= hb.right() {
+                ha.right()
+            } else {
+                hb.right()
+            };
+            return Some(Interval::new_lr(left, right, (ha.value(), hb.value())));
+        }
+    }
+    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+        self.i_a.forward(pos.clone());
+        self.i_b.forward(pos);
+    }
+}
+
+/// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .
+/// both Intervals should have same [Position](./trait.Intervals.html#associatedtype.Position) type.
+pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsAnd<Ia, Ib>
+where
+    Ia: Intervals,
+    Ib: Intervals<Position = <Ia as Intervals>::Position>,
+{
+    IntervalsAnd::new(a, b)
+}
+
+#[cfg(feature = "operators")]
+impl<Ia, Ib, Ic> BitAnd<Ic> for IntervalsAnd<Ia, Ib>
+where
+    Self: Intervals,
+    Ic: Intervals<Position = <Self as Intervals>::Position>,
+{
+    type Output = IntervalsAnd<Self, Ic>;
+    fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<T, V, Ic> BitAnd<Ic> for IntervalsSingle<T, V>
+where
+    Self: Intervals,
+    Ic: Intervals<Position = <Self as Intervals>::Position>,
+{
+    type Output = IntervalsAnd<Self, Ic>;
+    fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<It, T, V, Ic> BitAnd<Ic> for IntervalsMap<It, T, V>
+where
+    Self: Intervals,
+    Ic: Intervals<Position = <Self as Intervals>::Position>,
+{
+    type Output = IntervalsAnd<Self, Ic>;
+    fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<It, T, V, Ic> BitAnd<Ic> for IntervalsFromIterator<It, T, V>
+where
+    Self: Intervals,
+    Ic: Intervals<Position = <Self as Intervals>::Position>,
+{
+    type Output = IntervalsAnd<Self, Ic>;
+    fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<It, Ic> BitAnd<Ic> for IntervalsIntoIter<It>
+where
+    Self: Intervals,
+    Ic: Intervals<Position = <Self as Intervals>::Position>,
+{
+    type Output = IntervalsAnd<Self, Ic>;
+    fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}

@@ -1,17 +1,16 @@
-
 //! # Library for composing [intervals](https://en.wikipedia.org/wiki/Interval_(mathematics))
 //!
 //! ## Features
-//! 
+//!
 //! * no_std - library is usable in no_std environment (no heap allocation)
 //! * Interval is pair of two Positions and Value ((left, right), value)
 //!   * Position is any type implementing PartialOrd and Clone and Value is any type implementing Copy
 //! * Interval is closed or open on left or right side
 //! * Intervals is ordered and non-overlaping set of intervals. It is commonly created from Iterator of Intervals.
-//! * Intervals can be composed with union or intersection 
-//! 
+//! * Intervals can be composed with union or intersection
+//!
 //! ## Examples
-//! 
+//!
 //! compose two intervals
 //! ```
 //! use interval::*;
@@ -40,7 +39,6 @@
 mod interval;
 pub use self::interval::*;
 
-
 mod intervals;
 pub use self::intervals::*;
 
@@ -49,3 +47,6 @@ pub use self::or::*;
 
 mod and;
 pub use self::and::*;
+
+mod util;
+pub use self::util::*;

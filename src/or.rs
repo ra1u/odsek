@@ -1,5 +1,5 @@
-use core::cmp::Ordering;
 use core::cmp::Ord;
+use core::cmp::Ordering;
 
 use crate::interval::*;
 use crate::intervals::*;
@@ -34,14 +34,7 @@ where
         let ha = self.i_a.peek_head();
         let hb = self.i_b.peek_head();
         match ha {
-            None => match hb {
-                None => None,
-                Some(b) => Some(Interval::new_lr(
-                    b.left(),
-                    b.right(),
-                    (None, Some(b.value())),
-                )),
-            },
+            None => hb.map(|b| Interval::new_lr(b.left(), b.right(), (None, Some(b.value())))),
             Some(a) => match hb {
                 None => Some(Interval::new_lr(
                     a.left(),

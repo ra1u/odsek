@@ -120,11 +120,10 @@ impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
     where
         Itr: Iterator<Item = Interval<T, V>>,
     {
-        let r = IntervalsFromIterator {
+        IntervalsFromIterator {
             iter: Some(it),
             cache: None,
-        };
-        r
+        }
     }
 }
 
@@ -157,16 +156,15 @@ where
                     }
                     return;
                 }
-            } 
+            }
             // pop from iterator
-            if let Some(ref  mut iter) = self.iter {
+            if let Some(ref mut iter) = self.iter {
                 self.cache = iter.next();
                 if self.cache.is_none() {
                     self.iter = None;
                     return;
                 }
-            }
-            else {
+            } else {
                 return;
             }
         }

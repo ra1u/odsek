@@ -1,6 +1,7 @@
+use core::cmp::Ord;
 use core::cmp::Ordering;
 use core::cmp::PartialOrd;
-use core::cmp::Ord;
+use core::option::*;
 
 /// Endpoint can be either [Open](enum.Endpoint.html#variant.Open)
 /// or [Closed](enum.Endpoint.html#variant.Closed)
@@ -21,7 +22,7 @@ pub struct Interval<T, V> {
 }
 
 /// LeftT is left part of interval.
-///
+ ///
 /// Underlying Endpoint value of an [interval](./struct.Interval.html)
 /// is greater or equal compared to [LeftT](./enum.LEftT.html) endpoint value
 #[derive(Debug, Clone, PartialEq)]
@@ -39,8 +40,43 @@ use LeftT::*;
 pub enum RightT<T> {
     Right(T),
 }
-
 use RightT::*;
+
+impl<T> RightT<T>  {
+		pub fn endpoint(&self) -> &T
+		{
+				let Right(v) = self;
+				v
+		}
+}
+
+impl<T> LeftT<T>  {
+		pub fn endpoint(&self) -> &T
+		{
+				let Left(v) = self;
+				v
+		}
+}
+
+impl<T> Endpoint<T>  where T : Clone {
+		pub fn open(&self) -> Option<T>
+		{
+				match self {
+						Endpoint::Open(v) => Some(v.clone()),
+						Endpoint::Closed(_) => None
+				}
+		}
+		pub fn closed(&self) -> Option<T>
+		{
+				match self {
+						Endpoint::Closed(v) => Some(v.clone()),
+						Endpoint::Open(_)  => None
+				}
+		}
+}
+
+
+
 
 impl<T, V> Interval<T, V> {
     pub fn left(&self) -> LeftT<Endpoint<T>>
@@ -61,13 +97,17 @@ impl<T, V> Interval<T, V> {
     {
         self.value
     }
-	pub fn ref_val(&self) -> Interval<T, &V>
+    pub fn ref_val(&self) -> Interval<T, &V>
     where
-		T: Clone,
+        T: Clone,
     {
-        Interval::new_lr(self.left_endpoint.clone(),self.right_endpoint.clone(),&self.value)
+        Interval::new_lr(
+            self.left_endpoint.clone(),
+            self.right_endpoint.clone(),
+            &self.value,
+        )
     }
-	
+
     pub fn new(left_endpoint: Endpoint<T>, right_endpoint: Endpoint<T>, value: V) -> Self {
         Interval {
             left_endpoint: Left(left_endpoint),
@@ -220,11 +260,11 @@ where
 {
     fn partial_cmp(&self, other: &RightT<Endpoint<T>>) -> Option<Ordering> {
         use Ordering::*;
-        match other.partial_cmp(self).unwrap() {
-            Less => Some(Greater),
-            Equal => Some(Equal),
-            Greater => Some(Less),
-        }
+        other.partial_cmp(self).map(|c| match c {
+            Less => Greater,
+            Equal => Equal,
+            Greater => Less,
+        })
     }
 }
 

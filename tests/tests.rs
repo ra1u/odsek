@@ -238,7 +238,6 @@ mod tests {
         assert_eq!(i1, v1);
     }
 
-	
     /// merge LeftT and RightT into merged type Either
     #[derive(Clone, Debug)]
     enum Either<T> {
@@ -265,8 +264,6 @@ mod tests {
         }
     }
 
-
-	
     impl<T> PartialOrd for Either<Endpoint<T>>
     where
         T: Ord + Clone,
@@ -284,7 +281,7 @@ mod tests {
             }
         }
     }
-	
+
     #[test]
     fn test_enpoint_cmp_and_eq() {
         fn lc(i: i32) -> Either<Endpoint<i32>> {
