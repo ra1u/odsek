@@ -63,17 +63,21 @@ impl<Ia, Ib> IntervalsAnd<Ia, Ib> {
     }
 }
 
-impl<Ia, Ib, T> Intervals for IntervalsAnd<Ia, Ib>
+impl<Ia, Ib, E> Intervals for IntervalsAnd<Ia, Ib>
 where
-    Ia: Intervals<Position = T>,
-    Ib: Intervals<Position = T>,
-    T: Ord + Clone,
+    Ia: Intervals<Endpoint = E>,
+    Ib: Intervals<Endpoint = E>,
+    E: Ord + Clone,
+    LeftT<E> : PartialOrd<LeftT<E>>,
+    LeftT<E> : PartialOrd<RightT<E>>,
+    RightT<E> : PartialOrd<LeftT<E>>,
+    RightT<E> : PartialOrd<RightT<E>>,
     Ia::Value: Copy,
     Ib::Value: Copy,
 {
-    type Position = T;
+    type Endpoint = E;
     type Value = (Ia::Value, Ib::Value);
-    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<E, Self::Value>> {
         let mut ha = self.i_a.peek_head()?;
         let mut hb = self.i_b.peek_head()?;
         loop {
@@ -102,7 +106,7 @@ where
             return Some(Interval::new_lr(left, right, (ha.value(), hb.value())));
         }
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, pos: LeftT<E>) {
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }
@@ -113,7 +117,7 @@ where
 pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsAnd<Ia, Ib>
 where
     Ia: Intervals,
-    Ib: Intervals<Position = <Ia as Intervals>::Position>,
+    Ib: Intervals<Endpoint = <Ia as Intervals>::Endpoint>,
 {
     IntervalsAnd::new(a, b)
 }
@@ -122,7 +126,7 @@ where
 impl<Ia, Ib, Ic> BitAnd<Ic> for IntervalsAnd<Ia, Ib>
 where
     Self: Intervals,
-    Ic: Intervals<Position = <Self as Intervals>::Position>,
+    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
     type Output = IntervalsAnd<Self, Ic>;
     fn bitand(self, c: Ic) -> Self::Output {
@@ -134,7 +138,7 @@ where
 impl<T, V, Ic> BitAnd<Ic> for IntervalsSingle<T, V>
 where
     Self: Intervals,
-    Ic: Intervals<Position = <Self as Intervals>::Position>,
+    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
     type Output = IntervalsAnd<Self, Ic>;
     fn bitand(self, c: Ic) -> Self::Output {
@@ -146,7 +150,7 @@ where
 impl<It, T, V, Ic> BitAnd<Ic> for IntervalsMap<It, T, V>
 where
     Self: Intervals,
-    Ic: Intervals<Position = <Self as Intervals>::Position>,
+    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
     type Output = IntervalsAnd<Self, Ic>;
     fn bitand(self, c: Ic) -> Self::Output {
@@ -158,7 +162,7 @@ where
 impl<It, T, V, Ic> BitAnd<Ic> for IntervalsFromIterator<It, T, V>
 where
     Self: Intervals,
-    Ic: Intervals<Position = <Self as Intervals>::Position>,
+    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
     type Output = IntervalsAnd<Self, Ic>;
     fn bitand(self, c: Ic) -> Self::Output {
@@ -170,7 +174,7 @@ where
 impl<It, Ic> BitAnd<Ic> for IntervalsIntoIter<It>
 where
     Self: Intervals,
-    Ic: Intervals<Position = <Self as Intervals>::Position>,
+    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
     type Output = IntervalsAnd<Self, Ic>;
     fn bitand(self, c: Ic) -> Self::Output {

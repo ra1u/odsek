@@ -5,12 +5,12 @@ mod tests {
     use core::cmp::PartialEq;
     use core::cmp::PartialOrd;
 
-    use interval::Endpoint::*;
+    use interval::EndpointOC::*;
     use interval::LeftT::*;
     use interval::RightT::*;
     use interval::*;
 
-    fn ni<T, V>(left: &Endpoint<T>, right: &Endpoint<T>, value: &V) -> Interval<T, V>
+    fn ni<T, V>(left: &EndpointOC<T>, right: &EndpointOC<T>, value: &V) -> Interval<EndpointOC<T>, V>
     where
         T: Clone,
         V: Clone,
@@ -24,9 +24,9 @@ mod tests {
 
     // apply or(|) over two intervals
     fn iter_or_gen(
-        ia: (&Endpoint<i32>, &Endpoint<i32>),
-        ib: (&Endpoint<i32>, &Endpoint<i32>),
-    ) -> Vec<Interval<i32, (bool, bool)>> {
+        ia: (&EndpointOC<i32>, &EndpointOC<i32>),
+        ib: (&EndpointOC<i32>, &EndpointOC<i32>),
+    ) -> Vec<Interval<EndpointOC<i32>, (bool, bool)>> {
         let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
@@ -142,9 +142,9 @@ mod tests {
 
     // apply and(&) over two intervals
     fn iter_and_gen(
-        ia: (&Endpoint<i32>, &Endpoint<i32>),
-        ib: (&Endpoint<i32>, &Endpoint<i32>),
-    ) -> Vec<Interval<i32, ((), ())>> {
+        ia: (&EndpointOC<i32>, &EndpointOC<i32>),
+        ib: (&EndpointOC<i32>, &EndpointOC<i32>),
+    ) -> Vec<Interval<EndpointOC<i32>, ((), ())>> {
         let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
@@ -252,7 +252,7 @@ mod tests {
     }
     use Either::*;
 
-    impl<T> PartialEq for Either<Endpoint<T>>
+    impl<T> PartialEq for Either<EndpointOC<T>>
     where
         T: PartialEq + Clone,
     {
@@ -270,7 +270,7 @@ mod tests {
         }
     }
 
-    impl<T> PartialOrd for Either<Endpoint<T>>
+    impl<T> PartialOrd for Either<EndpointOC<T>>
     where
         T: Ord + Clone,
     {
@@ -290,16 +290,16 @@ mod tests {
 
     #[test]
     fn test_enpoint_cmp_and_eq() {
-        fn lc(i: i32) -> Either<Endpoint<i32>> {
+        fn lc(i: i32) -> Either<EndpointOC<i32>> {
             L(Closed(i))
         }
-        fn rc(i: i32) -> Either<Endpoint<i32>> {
+        fn rc(i: i32) -> Either<EndpointOC<i32>> {
             R(Closed(i))
         }
-        fn lo(i: i32) -> Either<Endpoint<i32>> {
+        fn lo(i: i32) -> Either<EndpointOC<i32>> {
             L(Open(i))
         }
-        fn ro(i: i32) -> Either<Endpoint<i32>> {
+        fn ro(i: i32) -> Either<EndpointOC<i32>> {
             R(Open(i))
         }
 
@@ -338,20 +338,20 @@ mod tests {
 
     #[test]
     fn test_and_vec() {
-        fn cc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Closed(a), Endpoint::Closed(b), v)
+        fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
         }
         // create open interval (a,b) conating value s
-        fn oo<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Open(a), Endpoint::Open(b), v)
+        fn oo<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
         }
         // create half-open interval [a,b) conating value s
-        fn co<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Closed(a), Endpoint::Open(b), v)
+        fn co<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
         }
         // create half-open interval (a,b] conating value s
-        fn oc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Open(a), Endpoint::Closed(b), v)
+        fn oc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
         }
 
         // create 2 vectors of intervals
@@ -381,20 +381,20 @@ mod tests {
 
     #[test]
     fn test_and_vec_ref() {
-        fn cc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Closed(a), Endpoint::Closed(b), v)
+        fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
         }
         // create open interval (a,b) conating value s
-        fn oo<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Open(a), Endpoint::Open(b), v)
+        fn oo<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
         }
         // create half-open interval [a,b) conating value s
-        fn co<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Closed(a), Endpoint::Open(b), v)
+        fn co<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
         }
         // create half-open interval (a,b] conating value s
-        fn oc<T>(a: i32, b: i32, v: T) -> Interval<i32, T> {
-            Interval::new(Endpoint::Open(a), Endpoint::Closed(b), v)
+        fn oc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
+            Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
         }
 
         // create 2 vectors of intervals

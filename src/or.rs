@@ -19,17 +19,21 @@ impl<Ia, Ib> IntervalsOr<Ia, Ib> {
     }
 }
 
-impl<Ia, Ib, T> Intervals for IntervalsOr<Ia, Ib>
+impl<Ia, Ib, E> Intervals for IntervalsOr<Ia, Ib>
 where
-    Ia: Intervals<Position = T>,
-    Ib: Intervals<Position = T>,
-    T: Ord + Clone,
+    Ia: Intervals<Endpoint = E>,
+    Ib: Intervals<Endpoint = E>,
+    E: Ord + Clone + EndpointToggle,
+    LeftT<E>: PartialOrd<LeftT<E>>,
+    LeftT<E>: PartialOrd<RightT<E>>,
+    RightT<E>: PartialOrd<LeftT<E>>,
+    RightT<E>: PartialOrd<RightT<E>>,
     Ia::Value: Copy,
     Ib::Value: Copy,
 {
-    type Position = T;
+    type Endpoint = E;
     type Value = (Option<Ia::Value>, Option<Ib::Value>);
-    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<E, Self::Value>> {
         //self.i_a.peek_head()
         let ha = self.i_a.peek_head();
         let hb = self.i_b.peek_head();
@@ -82,7 +86,7 @@ where
             },
         }
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, pos: LeftT<E>) {
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }

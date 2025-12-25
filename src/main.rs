@@ -1,4 +1,4 @@
-use interval::Endpoint::*;
+use interval::EndpointOC::*;
 use interval::*;
 //use interval::intervals::*;
 
@@ -9,11 +9,16 @@ pub fn main_6() {
     let ia = IntervalsSingle::new(ia);
     let ib = IntervalsSingle::new(ib);
 
-    let iab = ib | ia;
+    
+    let mut iab = ib | ia;
 
+    //let h = iab.peek_head();
+    /* 
     for i in iab.into_iter() {
         println!("{:?}", i);
     }
+    */
+        
 }
 
 pub fn main() {

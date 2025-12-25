@@ -1,3 +1,5 @@
+/*
+
 use crate::interval::*;
 use crate::intervals::*;
 use core::unimplemented;
@@ -30,7 +32,7 @@ where
         }
     }
 
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, _pos: LeftT<Endpoint<Self::Position>>) {
         unimplemented!()
     }
 }
@@ -57,3 +59,5 @@ mod tests {
         }
     }
 }
+
+*/

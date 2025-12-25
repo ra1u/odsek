@@ -2,13 +2,13 @@ use crate::interval::*;
 use core::iter::Iterator;
 
 pub trait Intervals {
-    type Position;
+    type Endpoint;
     type Value;
-    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>>;
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>);
+    fn peek_head(&mut self) -> Option<Interval<Self::Endpoint, Self::Value>>;
+    fn forward(&mut self, pos: LeftT<Self::Endpoint>);
 
     /* extra metods */
-    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Position, F>
+    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>
     where
         Self: Sized,
     {
@@ -22,64 +22,64 @@ pub trait Intervals {
     fn into_iter(self) -> IntervalsIntoIter<Self>
     where
         Self: Sized,
-        Self::Position: Clone,
+        Self::Endpoint: Clone,
     {
         IntervalsIntoIter { it: self }
     }
 }
 
-pub struct IntervalsSingle<T, V> {
-    v: Interval<T, V>,
-    pos: Option<LeftT<Endpoint<T>>>,
+pub struct IntervalsSingle<E, V> {
+    v: Interval<E, V>,
+    pos: Option<LeftT<E>>,
 }
-impl<T, V> IntervalsSingle<T, V> {
-    pub fn new(v: Interval<T, V>) -> Self {
+
+impl<E, V> IntervalsSingle<E, V> {
+    pub fn new(v: Interval<E, V>) -> Self {
         Self { v, pos: None }
     }
 }
 
-impl<T, V> Intervals for IntervalsSingle<T, V>
+impl<E, V> Intervals for IntervalsSingle<E, V>
 where
-    T: Clone + Ord,
+    E: Clone,
+    LeftT<E>: PartialOrd<LeftT<E>>,
+    LeftT<E>: PartialOrd<RightT<E>>,
     V: Copy,
 {
-    type Position = T;
+    type Endpoint = E;
     type Value = V;
-    fn peek_head(&mut self) -> Option<Interval<T, V>> {
+    fn peek_head(&mut self) -> Option<Interval<E, V>> {
         let pos = self.pos.clone().unwrap_or(self.v.left());
-        let left = if self.v.left() <= pos {
-            pos
-        } else {
-            self.v.left()
-        };
+        let v_left = self.v.left();
+        let left = if v_left <= pos { pos } else { self.v.left() };
         if left <= self.v.right() {
             Some(Interval::new_lr(left, self.v.right(), self.v.value()))
         } else {
             None
         }
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<T>>) {
+    fn forward(&mut self, pos: LeftT<E>) {
         assert!(self.pos.is_none() || (self.pos.clone().unwrap() <= pos));
         self.pos = Some(pos);
     }
 }
 
-pub struct IntervalsMap<It, T, F> {
+pub struct IntervalsMap<It, E, F> {
     it: It,
     fun: F,
-    pos: Option<LeftT<Endpoint<T>>>,
+    pos: Option<LeftT<E>>,
 }
 
-impl<It, T, F, Out> Intervals for IntervalsMap<It, T, F>
+impl<It, E, F, Out> Intervals for IntervalsMap<It, E, F>
 where
-    It: Intervals<Position = T>,
+    It: Intervals<Endpoint = E>,
     F: Fn(&It::Value) -> Out,
-    T: Clone,
+    E: Clone,
     It::Value: Copy,
 {
-    type Position = T;
+    type Endpoint = E;
     type Value = Out;
-    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<E, Out>> {
         let v = self.it.peek_head()?;
         Some(Interval::new_lr(
             v.left(),
@@ -87,22 +87,24 @@ where
             (self.fun)(&v.value()),
         ))
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, pos: LeftT<E>) {
         self.it.forward(pos.clone());
         self.pos = Some(pos);
     }
 }
 
+
+
 pub struct IntervalsIntoIter<Itr> {
     it: Itr,
 }
 
-impl<V, T, It> Iterator for IntervalsIntoIter<It>
+impl<V, E, It> Iterator for IntervalsIntoIter<It>
 where
-    It: Intervals<Position = T, Value = V>,
-    T: Clone,
+    It: Intervals<Endpoint = E, Value = V>,
+    E: Clone + EndpointToggle,
 {
-    type Item = Interval<T, V>;
+    type Item = Interval<E, V>;
     fn next(&mut self) -> Option<Self::Item> {
         let r = self.it.peek_head()?;
         self.it.forward(r.right().into_left());
@@ -110,15 +112,17 @@ where
     }
 }
 
-pub struct IntervalsFromIterator<Itr, T, V> {
+
+
+pub struct IntervalsFromIterator<Itr, E, V> {
     iter: Option<Itr>,
-    cache: Option<Interval<T, V>>,
+    cache: Option<Interval<E, V>>,
 }
 
-impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
-    pub fn new(it: Itr) -> IntervalsFromIterator<Itr, T, V>
+impl<Itr, E, V> IntervalsFromIterator<Itr, E, V> {
+    pub fn new(it: Itr) -> IntervalsFromIterator<Itr, E, V>
     where
-        Itr: Iterator<Item = Interval<T, V>>,
+        Itr: Iterator<Item = Interval<E, V>>,
     {
         IntervalsFromIterator {
             iter: Some(it),
@@ -127,15 +131,18 @@ impl<Itr, T, V> IntervalsFromIterator<Itr, T, V> {
     }
 }
 
-impl<Itr, T, V> Intervals for IntervalsFromIterator<Itr, T, V>
+
+impl<Itr, E, V> Intervals for IntervalsFromIterator<Itr, E, V>
 where
-    Itr: Iterator<Item = Interval<T, V>>,
-    T: Clone + Ord,
+    Itr: Iterator<Item = Interval<E, V>>,
+    E: Clone + Ord,
+    LeftT<E>: PartialOrd<RightT<E>>,
+    LeftT<E>: PartialOrd<LeftT<E>>,
     V: Copy,
 {
-    type Position = T;
+    type Endpoint  = E;
     type Value = V;
-    fn peek_head(&mut self) -> Option<Interval<Self::Position, Self::Value>> {
+    fn peek_head(&mut self) -> Option<Interval<E, V>> {
         if self.cache.is_none() {
             if let Some(ref mut iter) = self.iter {
                 self.cache = iter.next();
@@ -146,7 +153,7 @@ where
         }
         self.cache.clone()
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, pos: LeftT<E>) {
         loop {
             // check if in cache
             if let Some(ref mut cache) = self.cache {
