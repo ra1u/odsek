@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(i1, v1);
     }
 
-    // apply or(|) over two intervals
+    // apply and(&) over two intervals
     fn iter_and_gen(
         ia: (&Endpoint<i32>, &Endpoint<i32>),
         ib: (&Endpoint<i32>, &Endpoint<i32>),
@@ -235,6 +235,12 @@ mod tests {
 
         let i1 = iter_and_gen((&o1, &o2), (&c2, &c2));
         let v1 = vec![];
+        assert_eq!(i1, v1);
+
+
+        // points
+        let i1 = iter_and_gen((&o1, &c2), (&c2, &c2));
+        let v1 = vec![ni(&c2, &c2, &tt)];
         assert_eq!(i1, v1);
     }
 

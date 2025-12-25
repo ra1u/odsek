@@ -22,7 +22,7 @@ pub struct Interval<T, V> {
 }
 
 /// LeftT is left part of interval.
- ///
+///
 /// Underlying Endpoint value of an [interval](./struct.Interval.html)
 /// is greater or equal compared to [LeftT](./enum.LEftT.html) endpoint value
 #[derive(Debug, Clone, PartialEq)]
@@ -42,41 +42,37 @@ pub enum RightT<T> {
 }
 use RightT::*;
 
-impl<T> RightT<T>  {
-		pub fn endpoint(&self) -> &T
-		{
-				let Right(v) = self;
-				v
-		}
+impl<T> RightT<T> {
+    pub fn endpoint(&self) -> &T {
+        let Right(v) = self;
+        v
+    }
 }
 
-impl<T> LeftT<T>  {
-		pub fn endpoint(&self) -> &T
-		{
-				let Left(v) = self;
-				v
-		}
+impl<T> LeftT<T> {
+    pub fn endpoint(&self) -> &T {
+        let Left(v) = self;
+        v
+    }
 }
 
-impl<T> Endpoint<T>  where T : Clone {
-		pub fn open(&self) -> Option<T>
-		{
-				match self {
-						Endpoint::Open(v) => Some(v.clone()),
-						Endpoint::Closed(_) => None
-				}
-		}
-		pub fn closed(&self) -> Option<T>
-		{
-				match self {
-						Endpoint::Closed(v) => Some(v.clone()),
-						Endpoint::Open(_)  => None
-				}
-		}
+impl<T> Endpoint<T>
+where
+    T: Clone,
+{
+    pub fn open(&self) -> Option<T> {
+        match self {
+            Endpoint::Open(v) => Some(v.clone()),
+            Endpoint::Closed(_) => None,
+        }
+    }
+    pub fn closed(&self) -> Option<T> {
+        match self {
+            Endpoint::Closed(v) => Some(v.clone()),
+            Endpoint::Open(_) => None,
+        }
+    }
 }
-
-
-
 
 impl<T, V> Interval<T, V> {
     pub fn left(&self) -> LeftT<Endpoint<T>>

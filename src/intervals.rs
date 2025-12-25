@@ -58,7 +58,7 @@ where
             None
         }
     }
-    fn forward(&mut self, pos: LeftT<Endpoint<Self::Position>>) {
+    fn forward(&mut self, pos: LeftT<Endpoint<T>>) {
         assert!(self.pos.is_none() || (self.pos.clone().unwrap() <= pos));
         self.pos = Some(pos);
     }
