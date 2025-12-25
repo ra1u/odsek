@@ -135,7 +135,7 @@ impl<Itr, E, V> IntervalsFromIterator<Itr, E, V> {
 impl<Itr, E, V> Intervals for IntervalsFromIterator<Itr, E, V>
 where
     Itr: Iterator<Item = Interval<E, V>>,
-    E: Clone + Ord,
+    E: Clone ,
     LeftT<E>: PartialOrd<RightT<E>>,
     LeftT<E>: PartialOrd<LeftT<E>>,
     V: Copy,

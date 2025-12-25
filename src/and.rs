@@ -16,20 +16,20 @@ use core::ops::BitAnd;
 /// use interval::*;
 ///
 /// // create closed interval [a,b] conating value s
-/// fn cc<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
-///   Interval::new(Endpoint::Closed(a), Endpoint::Closed(b), v)
+/// fn cc<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+///   Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
 /// }
 /// // create open interval (a,b) conating value s
-/// fn oo<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
-///   Interval::new(Endpoint::Open(a), Endpoint::Open(b), v)
+/// fn oo<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+///   Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
 /// }
 /// // create half-open interval [a,b) conating value s
-/// fn co<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
-///   Interval::new(Endpoint::Closed(a), Endpoint::Open(b), v)
+/// fn co<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+///   Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
 /// }
 /// // create half-open interval (a,b] conating value s
-/// fn oc<T>(a: i32,b: i32,v: T) -> Interval<i32,T> {
-///   Interval::new(Endpoint::Open(a), Endpoint::Closed(b), v)
+/// fn oc<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+///   Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
 /// }
 ///
 /// // create 2 vectors of intervals
@@ -67,7 +67,7 @@ impl<Ia, Ib, E> Intervals for IntervalsAnd<Ia, Ib>
 where
     Ia: Intervals<Endpoint = E>,
     Ib: Intervals<Endpoint = E>,
-    E: Ord + Clone,
+    E: Clone,
     LeftT<E> : PartialOrd<LeftT<E>>,
     LeftT<E> : PartialOrd<RightT<E>>,
     RightT<E> : PartialOrd<LeftT<E>>,

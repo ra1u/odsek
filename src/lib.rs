@@ -16,9 +16,9 @@
 //! use interval::*;
 //!
 //! // create first interval [1,3] containing value "A"
-//! let ia = Interval::new(Endpoint::Closed(1), Endpoint::Closed(3), "A");
+//! let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
 //! // create other interval (2,4) containing value "B"
-//! let ib = Interval::new(Endpoint::Open(2), Endpoint::Open(4), "B");
+//! let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");
 //!
 //! // convert single interval into intervals (set of intervals)
 //! let isa = IntervalsSingle::new(ia);
@@ -31,7 +31,7 @@
 //!
 //! // check result is interval (2,3] containing tuple ("A","B")
 //! assert_eq!(and_ab_vec.len(), 1);
-//! assert_eq!(and_ab_vec[0], Interval::new(Endpoint::Open(2), Endpoint::Closed(3), ("A","B")));
+//! assert_eq!(and_ab_vec[0], Interval::new(EndpointOC::Open(2), EndpointOC::Closed(3), ("A","B")));
 //! ```
 
 #![no_std]
