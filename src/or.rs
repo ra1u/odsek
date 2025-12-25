@@ -23,7 +23,7 @@ impl<Ia, Ib, E> Intervals for IntervalsOr<Ia, Ib>
 where
     Ia: Intervals<Endpoint = E>,
     Ib: Intervals<Endpoint = E>,
-    E: Ord + Clone + EndpointToggle,
+    E: Clone + EndpointToggle,
     LeftT<E>: PartialOrd<LeftT<E>>,
     LeftT<E>: PartialOrd<RightT<E>>,
     RightT<E>: PartialOrd<LeftT<E>>,

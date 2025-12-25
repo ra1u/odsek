@@ -22,7 +22,17 @@ impl<T> EndpointPosition for EndpointOC<T> {
 }
 
 pub trait EndpointToggle {
-    fn toggle(&self) -> Self;
+    fn toggle(self) -> Self;
+}
+
+
+impl<T> EndpointToggle for EndpointOC<T> {
+    fn toggle(self) -> Self {
+        match self {
+            EndpointOC::Open(a) => EndpointOC::Closed(a),
+            EndpointOC::Closed(a) => EndpointOC::Open(a),
+        }
+    }
 }
 
 /// Interval is a range between two endpoints and a value
