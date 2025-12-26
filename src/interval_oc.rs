@@ -31,10 +31,6 @@ where
     }
 }
 
-impl<T> EndpointPosition for EndpointOC<T> {
-    type Position = T;
-}
-
 impl<T> EndpointToggle for EndpointOC<T> {
     fn toggle(self) -> Self {
         match self {
