@@ -22,6 +22,27 @@ impl<T> EndpointToggle for EndpointOC<T> {
     }
 }
 
+impl<T> EndpointOC<T> {
+    pub fn open(&self) -> Option<T>
+    where
+        T: Clone,
+    {
+        match self {
+            EndpointOC::Open(a) => Some(a.clone()),
+            EndpointOC::Closed(_) => None,
+        }
+    }
+    pub fn closed(&self) -> Option<T>
+    where
+        T: Clone,
+    {
+        match self {
+            EndpointOC::Open(_) => None,
+            EndpointOC::Closed(a) => Some(a.clone()),
+        }
+    }
+}
+
 // Left Left
 impl<T> PartialOrd<LeftT<EndpointOC<T>>> for LeftT<EndpointOC<T>>
 where
@@ -159,9 +180,11 @@ impl<E> EndpointOC<E> {
             EndpointOC::Closed(_) => false,
         }
     }
+
     pub fn is_close(&self) -> bool {
         !self.is_open()
     }
+
     fn unwrap_ref(&self) -> &E {
         match self {
             EndpointOC::Open(a) => a,

@@ -3,9 +3,6 @@ pub enum EndpointSymetric<T> {
     Ep(T),
 }
 
-pub trait EndpointPosition {
-    type Position;
-}
 
 pub trait EndpointToggle {
     fn toggle(self) -> Self;
