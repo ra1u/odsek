@@ -13,24 +13,6 @@ pub enum EndpointOC<T> {
     Closed(T),
 }
 
-impl<T> EndpointOC<T>
-where
-    T: Clone,
-{
-    pub fn open(&self) -> Option<T> {
-        match self {
-            EndpointOC::Open(v) => Some(v.clone()),
-            EndpointOC::Closed(_) => None,
-        }
-    }
-    pub fn closed(&self) -> Option<T> {
-        match self {
-            EndpointOC::Closed(v) => Some(v.clone()),
-            EndpointOC::Open(_) => None,
-        }
-    }
-}
-
 impl<T> EndpointToggle for EndpointOC<T> {
     fn toggle(self) -> Self {
         match self {
