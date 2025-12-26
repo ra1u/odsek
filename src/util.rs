@@ -104,7 +104,7 @@ mod tests {
                         e.value().clone(),
                     )
                 };
-                
+
                 ia.forward(ep.clone());
                 let iah = ia.peek_head().map(mapf);
                 assert_eq!(iah, ep_expected);
@@ -116,13 +116,16 @@ mod tests {
         }
     }
 
-
     #[test]
     fn test_arr_close_close() {
         let mut v = Vec::new();
         let n = 4;
         for i in 0..n {
-            let a = Interval::new(EndpointOC::Closed(3 * i + 1), EndpointOC::Closed(3 * i + 2), i);
+            let a = Interval::new(
+                EndpointOC::Closed(3 * i + 1),
+                EndpointOC::Closed(3 * i + 2),
+                i,
+            );
             v.push(a);
         }
 
@@ -151,7 +154,7 @@ mod tests {
                         e.value().clone(),
                     )
                 };
-                
+
                 ia.forward(ep.clone());
                 let iah = ia.peek_head().map(mapf);
                 assert_eq!(iah, ep_expected);
