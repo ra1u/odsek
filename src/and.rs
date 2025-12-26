@@ -48,7 +48,6 @@ use core::ops::BitAnd;
 ///   cc(6,6,("A2","B2")),
 /// ));
 /// ```
-
 pub struct IntervalsAnd<Ia, Ib> {
     i_a: Ia,
     i_b: Ib,
