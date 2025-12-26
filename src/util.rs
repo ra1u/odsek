@@ -115,4 +115,51 @@ mod tests {
             }
         }
     }
+
+
+    #[test]
+    fn test_arr_close_close() {
+        let mut v = Vec::new();
+        let n = 4;
+        for i in 0..n {
+            let a = Interval::new(EndpointOC::Closed(3 * i + 1), EndpointOC::Closed(3 * i + 2), i);
+            v.push(a);
+        }
+
+        for ni in [n - 1, n] {
+            let varr = &v[0..ni];
+            let mut ia = IntervalsFromArray::new(varr);
+            for p in 0..=(3 * ni) {
+                let mut ib = IntervalsFromArray::new(varr);
+                let ep_expected = if p + 3 >= 3 * ni + 3 {
+                    None
+                } else {
+                    let m = p % 3;
+                    let i = if m >= 3 { p / 3 + 1 } else { p / 3 };
+                    Some(Interval::new(
+                        EndpointOC::Closed(3 * i + 1),
+                        EndpointOC::Closed(3 * i + 2),
+                        i,
+                    ))
+                };
+                let ep = LeftT::Left(EndpointOC::Closed(p));
+
+                let mapf = |e: Interval<EndpointOC<usize>, &usize>| {
+                    Interval::new(
+                        e.left().endpoint().clone(),
+                        e.right().endpoint().clone(),
+                        e.value().clone(),
+                    )
+                };
+                
+                ia.forward(ep.clone());
+                let iah = ia.peek_head().map(mapf);
+                assert_eq!(iah, ep_expected);
+
+                ib.forward(ep);
+                let ibh = ib.peek_head().map(mapf);
+                assert_eq!(ibh, ep_expected);
+            }
+        }
+    }
 }
