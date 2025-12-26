@@ -1,6 +1,3 @@
-//use core::cmp::Ordering;
-use core::cmp::Ord;
-
 use crate::interval::*;
 use crate::intervals::*;
 
@@ -68,10 +65,10 @@ where
     Ia: Intervals<Endpoint = E>,
     Ib: Intervals<Endpoint = E>,
     E: Clone,
-    LeftT<E> : PartialOrd<LeftT<E>>,
-    LeftT<E> : PartialOrd<RightT<E>>,
-    RightT<E> : PartialOrd<LeftT<E>>,
-    RightT<E> : PartialOrd<RightT<E>>,
+    LeftT<E>: PartialOrd<LeftT<E>>,
+    LeftT<E>: PartialOrd<RightT<E>>,
+    RightT<E>: PartialOrd<LeftT<E>>,
+    RightT<E>: PartialOrd<RightT<E>>,
     Ia::Value: Copy,
     Ib::Value: Copy,
 {

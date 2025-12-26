@@ -1,6 +1,6 @@
-use crate::interval::*;
 use crate::interval::LeftT::*;
 use crate::interval::RightT::*;
+use crate::interval::*;
 use core::cmp::Ordering;
 
 /// Endpoint can be either [Open](enum.Endpoint.html#variant.Open)

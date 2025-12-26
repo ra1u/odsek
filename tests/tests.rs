@@ -10,7 +10,11 @@ mod tests {
     use interval::RightT::*;
     use interval::*;
 
-    fn ni<T, V>(left: &EndpointOC<T>, right: &EndpointOC<T>, value: &V) -> Interval<EndpointOC<T>, V>
+    fn ni<T, V>(
+        left: &EndpointOC<T>,
+        right: &EndpointOC<T>,
+        value: &V,
+    ) -> Interval<EndpointOC<T>, V>
     where
         T: Clone,
         V: Clone,
@@ -236,7 +240,6 @@ mod tests {
         let i1 = iter_and_gen((&o1, &o2), (&c2, &c2));
         let v1 = vec![];
         assert_eq!(i1, v1);
-
 
         // points
         let i1 = iter_and_gen((&o1, &c2), (&c2, &c2));

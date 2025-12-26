@@ -1,4 +1,3 @@
-use core::cmp::Ord;
 use core::cmp::Ordering;
 
 use crate::interval::*;

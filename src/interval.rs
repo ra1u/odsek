@@ -1,9 +1,3 @@
-use core::cmp::Ord;
-use core::cmp::Ordering;
-use core::cmp::PartialOrd;
-use core::option::*;
-
-
 #[derive(Debug, Clone, PartialEq)]
 pub enum EndpointSymetric<T> {
     Ep(T),
@@ -12,8 +6,6 @@ pub enum EndpointSymetric<T> {
 pub trait EndpointPosition {
     type Position;
 }
-
-
 
 pub trait EndpointToggle {
     fn toggle(self) -> Self;
@@ -62,8 +54,6 @@ impl<T> LeftT<T> {
     }
 }
 
-
-
 impl<E, V> Interval<E, V> {
     pub fn left(&self) -> LeftT<E>
     where
@@ -110,18 +100,22 @@ impl<E, V> Interval<E, V> {
     }
 }
 
-impl<E> LeftT<E> where E : EndpointToggle {
+impl<E> LeftT<E>
+where
+    E: EndpointToggle,
+{
     pub fn into_right(self) -> RightT<E> {
         let Left(x) = self;
         Right(x.toggle())
     }
 }
 
-impl<E> RightT<E> where E : EndpointToggle {
+impl<E> RightT<E>
+where
+    E: EndpointToggle,
+{
     pub fn into_left(self) -> LeftT<E> {
         let Right(x) = self;
         Left(x.toggle())
     }
 }
-
-

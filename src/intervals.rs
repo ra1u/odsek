@@ -93,8 +93,6 @@ where
     }
 }
 
-
-
 pub struct IntervalsIntoIter<Itr> {
     it: Itr,
 }
@@ -111,8 +109,6 @@ where
         Some(r)
     }
 }
-
-
 
 pub struct IntervalsFromIterator<Itr, E, V> {
     iter: Option<Itr>,
@@ -131,16 +127,15 @@ impl<Itr, E, V> IntervalsFromIterator<Itr, E, V> {
     }
 }
 
-
 impl<Itr, E, V> Intervals for IntervalsFromIterator<Itr, E, V>
 where
     Itr: Iterator<Item = Interval<E, V>>,
-    E: Clone ,
+    E: Clone,
     LeftT<E>: PartialOrd<RightT<E>>,
     LeftT<E>: PartialOrd<LeftT<E>>,
     V: Copy,
 {
-    type Endpoint  = E;
+    type Endpoint = E;
     type Value = V;
     fn peek_head(&mut self) -> Option<Interval<E, V>> {
         if self.cache.is_none() {
