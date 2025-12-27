@@ -209,3 +209,56 @@ impl<E> EndpointOC<E> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use core::cmp::Ordering;
+
+    use crate::EndpointOC;
+    use crate::LeftT;
+    use crate::RightT;
+
+    // generic comparison macro used for test
+    macro_rules! cmp_m {
+        ($alr:ident, $aoc:ident, $blr:ident, $boc:ident,  $e:expr) => {
+            // enpoints are equal
+            let va = $alr(EndpointOC::$aoc(2));
+            let vb = $blr(EndpointOC::$boc(2));
+
+            let cc = va.partial_cmp(&vb);
+            let cx = vb.partial_cmp(&va);
+
+            assert_eq!(cc, Some($e));
+            match ($e) {
+                Ordering::Equal => assert_eq!(Some(Ordering::Equal), cx),
+                Ordering::Less => assert_eq!(Some(Ordering::Greater), cx),
+                Ordering::Greater => assert_eq!(Some(Ordering::Less), cx),
+            }
+
+            // va < vb
+            let va = $alr(EndpointOC::$aoc(2));
+            let vb = $blr(EndpointOC::$boc(3));
+
+            assert_eq!(va.partial_cmp(&vb), Some(Ordering::Less));
+            assert_eq!(vb.partial_cmp(&va), Some(Ordering::Greater));
+        };
+    }
+    #[test]
+    fn cmp_test() {
+        let left = LeftT::<EndpointOC<i32>>::Left;
+        let right = RightT::<EndpointOC<i32>>::Right;
+        //Closed, Closed
+        cmp_m!(left, Closed, left, Closed, Ordering::Equal);
+        cmp_m!(left, Closed, right, Closed, Ordering::Equal);
+        cmp_m!(right, Closed, right, Closed, Ordering::Equal);
+        // Closed, Open
+        cmp_m!(left, Closed, left, Open, Ordering::Less);
+        cmp_m!(right, Open, left, Closed, Ordering::Less);
+        cmp_m!(right, Closed, left, Open, Ordering::Less);
+        cmp_m!(right, Open, right, Closed, Ordering::Less);
+        // Open, Open
+        cmp_m!(left, Open, left, Open, Ordering::Equal);
+        cmp_m!(right, Open, left, Open, Ordering::Less);
+        cmp_m!(right, Open, right, Open, Ordering::Equal);
+    }
+}

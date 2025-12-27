@@ -34,7 +34,8 @@
 //! assert_eq!(and_ab_vec[0], Interval::new(EndpointOC::Open(2), EndpointOC::Closed(3), ("A","B")));
 //! ```
 
-//#![no_std]
+// no_std when not testing
+#![cfg_attr(not(test), no_std)]
 
 mod interval;
 pub use self::interval::*;
