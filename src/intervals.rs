@@ -19,11 +19,19 @@ pub trait Intervals {
         }
     }
 
-    fn into_iter(self) -> IntervalsIntoIter<Self>
-    where
-        Self: Sized,
-        Self::Endpoint: Clone,
-    {
+}
+
+
+pub trait IntoIntervals: Sized {
+    fn into_iter(self) -> IntervalsIntoIter<Self>;
+}
+
+impl<I> IntoIntervals for I
+where
+    I: Intervals + Sized,
+    I::Endpoint: Clone + EndpointToggle,
+{
+    fn into_iter(self) -> IntervalsIntoIter<Self> {
         IntervalsIntoIter { it: self }
     }
 }
