@@ -50,4 +50,15 @@ where
         self.it.forward(pos.clone());
         self.pos = Some(pos);
     }
+    fn head(&mut self, pos: LeftT<Self::Endpoint>) -> Option<Interval<E, Out>> {
+        let v = self.it.head(pos);
+        match v {
+            Some(i) => Some(Interval::new_lr(
+                i.left(),
+                i.right(),
+                (self.fun)(&i.value()),
+            )),
+            None => None,
+        }
+    }
 }
