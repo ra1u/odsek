@@ -96,22 +96,32 @@ impl<E, V> Interval<E, V> {
     }
 }
 
-impl<E> LeftT<E>
-where
-    E: EndpointToggle,
-{
-    pub fn into_right(self) -> RightT<E> {
+impl<E> LeftT<E> {
+    pub fn into_right(self) -> RightT<E>
+    where
+        E: EndpointToggle,
+    {
         let Left(x) = self;
         Right(x.toggle())
     }
+
+    pub fn value(self) -> E {
+        let Left(x) = self;
+        x
+    }
 }
 
-impl<E> RightT<E>
-where
-    E: EndpointToggle,
-{
-    pub fn into_left(self) -> LeftT<E> {
+impl<E> RightT<E> {
+    pub fn into_left(self) -> LeftT<E>
+    where
+        E: EndpointToggle,
+    {
         let Right(x) = self;
         Left(x.toggle())
+    }
+
+    pub fn value(self) -> E {
+        let Right(x) = self;
+        x
     }
 }

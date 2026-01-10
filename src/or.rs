@@ -93,6 +93,65 @@ where
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }
+    fn head(&mut self, pos: LeftT<Self::Endpoint>) -> Option<Interval<E, Self::Value>> {
+        let i_a = self.i_a.head(pos.clone());
+        let i_b = self.i_b.head(pos.clone());
+        // one is none
+        if i_a.is_none() {
+            return i_b.map(|v| Interval {
+                left_endpoint: v.left(),
+                right_endpoint: v.right(),
+                value: (None, Some(v.value())),
+            });
+        }
+        if i_b.is_none() {
+            return i_a.map(|v| Interval {
+                left_endpoint: v.left(),
+                right_endpoint: v.right(),
+                value: (Some(v.value()), None),
+            });
+        }
+
+        let a = i_a.unwrap();
+        let a1 = if a.left() < pos.clone() {
+            pos.clone()
+        } else {
+            a.left()
+        };
+
+        let b = i_b.unwrap();
+        let b1 = if b.left() < pos.clone() {
+            pos.clone()
+        } else {
+            b.left()
+        };
+
+        use Ordering::*;
+
+        let r = match a1.partial_cmp(&b1).unwrap() {
+            Less => {
+                let b2 = b1.into_right();
+                let right: RightT<E> = if a.right() < b2 { a.right() } else { b2 };
+                debug_assert!(a1 <= right);
+                Interval::new_lr(a1, right, (Some(a.value()), None))
+            }
+            Greater => {
+                let a2 = a1.into_right();
+                let right: RightT<E> = if b.right() < a2 { b.right() } else { a2 };
+                debug_assert!(b1 <= right);
+                Interval::new_lr(b1, right, (None, Some(b.value())))
+            }
+            Equal => {
+                let c = if a.right() < b.right() {
+                    a.right()
+                } else {
+                    b.right()
+                };
+                Interval::new_lr(a.left(), c, (Some(a.value()), Some(b.value())))
+            }
+        };
+        Some(r)
+    }
 }
 
 pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsOr<Ia, Ib> {
