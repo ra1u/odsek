@@ -2,6 +2,7 @@ use core::cmp::Ordering;
 
 use crate::interval::*;
 use crate::intervals::*;
+use crate::iterator::*;
 
 #[cfg(feature = "operators")]
 use core::ops::BitOr;

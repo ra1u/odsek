@@ -46,6 +46,9 @@ pub use self::interval_oc::*;
 mod intervals;
 pub use self::intervals::*;
 
+mod iterator;
+pub use self::iterator::*;
+
 mod or;
 pub use self::or::*;
 

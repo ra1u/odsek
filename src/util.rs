@@ -51,7 +51,7 @@ where
 mod tests {
     //use core::println;
     //use core::option::Option;
-    use crate::{EndpointOC, Interval, Intervals, IntervalsFromArray, LeftT, IntoIntervals};
+    use crate::{EndpointOC, Interval, Intervals, IntervalsFromArray, IntoIntervals, LeftT};
     use std::vec::Vec;
 
     #[test]
