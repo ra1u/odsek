@@ -1,5 +1,7 @@
 use core::cmp::Ordering;
 
+#[cfg(feature = "operators")]
+use crate::IntervalsMap;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;

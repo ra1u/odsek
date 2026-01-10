@@ -8,29 +8,6 @@ pub trait Intervals {
 
 }
 
-/////////////////////
-pub trait InIntervalsMap: Sized {
-    type Endpoint;
-    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>;
-}
-
-impl<I> InIntervalsMap for I
-where
-    I: Intervals + Sized,
-    I::Endpoint: Clone + EndpointToggle,
-{
-    type Endpoint = <I as Intervals>::Endpoint;
-    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>
-    where
-        Self: Sized,
-    {
-        IntervalsMap {
-            it: self,
-            fun,
-            pos: None,
-        }
-    }
-}
 
 /////////////////////
 pub struct IntervalsSingle<E, V> {
@@ -65,35 +42,6 @@ where
     }
     fn forward(&mut self, pos: LeftT<E>) {
         assert!(self.pos.is_none() || (self.pos.clone().unwrap() <= pos));
-        self.pos = Some(pos);
-    }
-}
-
-pub struct IntervalsMap<It, E, F> {
-    it: It,
-    fun: F,
-    pos: Option<LeftT<E>>,
-}
-
-impl<It, E, F, Out> Intervals for IntervalsMap<It, E, F>
-where
-    It: Intervals<Endpoint = E>,
-    F: Fn(&It::Value) -> Out,
-    E: Clone,
-    It::Value: Copy,
-{
-    type Endpoint = E;
-    type Value = Out;
-    fn peek_head(&mut self) -> Option<Interval<E, Out>> {
-        let v = self.it.peek_head()?;
-        Some(Interval::new_lr(
-            v.left(),
-            v.right(),
-            (self.fun)(&v.value()),
-        ))
-    }
-    fn forward(&mut self, pos: LeftT<E>) {
-        self.it.forward(pos.clone());
         self.pos = Some(pos);
     }
 }

@@ -1,6 +1,7 @@
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
+use crate::IntervalsMap;
 
 #[cfg(feature = "operators")]
 use core::ops::BitAnd;
