@@ -1,7 +1,5 @@
 use crate::{Interval, Intervals, LeftT, RightT};
 
-
-
 /////////////////////
 pub struct IntervalsSingle<E, V> {
     v: Interval<E, V>,
@@ -38,8 +36,11 @@ where
         self.pos = Some(pos);
     }
 
-    fn head(&mut self, pos: LeftT<Self::Endpoint>) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        if pos < self.v.right() { 
+    fn head(
+        &mut self,
+        pos: LeftT<Self::Endpoint>,
+    ) -> Option<Interval<Self::Endpoint, Self::Value>> {
+        if pos < self.v.right() {
             Some(self.v.clone())
         } else {
             None

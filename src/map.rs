@@ -1,6 +1,4 @@
-use crate::{EndpointToggle,Interval, Intervals, LeftT};
-
-
+use crate::{EndpointToggle, Interval, Intervals, LeftT};
 
 pub trait InIntervalsMap: Sized {
     type Endpoint;
