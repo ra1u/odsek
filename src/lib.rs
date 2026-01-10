@@ -58,6 +58,8 @@ pub use self::and::*;
 mod util;
 pub use self::util::*;
 
+mod interval_single;
+pub use self::interval_single::*;
 
 mod map;
 pub use self::map::*;
