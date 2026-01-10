@@ -6,7 +6,20 @@ pub trait Intervals {
     fn peek_head(&mut self) -> Option<Interval<Self::Endpoint, Self::Value>>;
     fn forward(&mut self, pos: LeftT<Self::Endpoint>);
 
-    /* extra metods */
+}
+
+/////////////////////
+pub trait InIntervalsMap: Sized {
+    type Endpoint;
+    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>;
+}
+
+impl<I> InIntervalsMap for I
+where
+    I: Intervals + Sized,
+    I::Endpoint: Clone + EndpointToggle,
+{
+    type Endpoint = <I as Intervals>::Endpoint;
     fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>
     where
         Self: Sized,
@@ -19,6 +32,7 @@ pub trait Intervals {
     }
 }
 
+/////////////////////
 pub struct IntervalsSingle<E, V> {
     v: Interval<E, V>,
     pos: Option<LeftT<E>>,
