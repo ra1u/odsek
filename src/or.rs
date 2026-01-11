@@ -169,19 +169,34 @@ pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsOr<Ia, Ib> {
     IntervalsOr::new(a, b)
 }
 
-pub fn or_cached<Ia, Ib, E, V>(a: Ia, b: Ib) -> IntervalsCache<IntervalsOr<Ia, Ib>, E, V> {
+pub fn or_cached<Ia, Ib>(a: Ia, b: Ib) -> IntervalsCache<IntervalsOr<Ia, Ib>>  where 
+ IntervalsOr<Ia, Ib> : Intervals,
+ {
     let io = IntervalsOr::new(a, b);
     IntervalsCache::new(io)
 }
 
-impl<Ia, Ib, Ic> BitOr<Ic> for IntervalsOr<Ia, Ib> {
+impl<Ia, Ib, Ic> BitOr<Ic> for IntervalsOr<Ia, Ib>
+where
+    IntervalsOr<Self, Ic> : Intervals,
+    Ic : Intervals,
+{
+    type Output = IntervalsCache<IntervalsOr<Self, Ic>>; //IntervalsOr<Self, Ic>;
+    fn bitor(self, c: Ic) -> Self::Output {
+        or_cached(self, c)
+    }
+}
+
+
+#[cfg(feature = "operators")]
+/*
+impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
     type Output = IntervalsOr<Self, Ic>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)
     }
 }
-
-#[cfg(feature = "operators")]
+*/
 impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
     type Output = IntervalsOr<Self, Ic>;
     fn bitor(self, c: Ic) -> Self::Output {
@@ -197,14 +212,4 @@ impl<It, T, F, Ic> BitOr<Ic> for IntervalsMap<It, T, F> {
     }
 }
 
-#[cfg(feature = "operators")]
-impl<It, Ic> BitOr<Ic> for IntervalsIntoIter<It>
-where
-    It: Intervals,
-    Ic: Intervals,
-{
-    type Output = IntervalsOr<Self, Ic>;
-    fn bitor(self, c: Ic) -> Self::Output {
-        or(self, c)
-    }
-}
+

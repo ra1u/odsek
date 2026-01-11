@@ -1,14 +1,20 @@
 use crate::interval::*;
 use crate::intervals::*;
 
-pub struct IntervalsCache<Is, E, V> {
+pub struct IntervalsCache<Is>
+where
+    Is: Intervals,
+{
     intervals: Is,
-    pos: Option<LeftT<E>>,
-    value: Option<Interval<E, V>>,
+    pos: Option<LeftT<Is::Endpoint>>,
+    value: Option<Interval<Is::Endpoint, Is::Value>>,
 }
 
-impl<Is, E, V> IntervalsCache<Is, E, V> {
-    pub fn new(intervals: Is) -> IntervalsCache<Is, E, V> {
+impl<Is> IntervalsCache<Is>
+where
+    Is: Intervals,
+{
+    pub fn new(intervals: Is) -> IntervalsCache<Is> {
         IntervalsCache {
             intervals,
             pos: None,
@@ -17,16 +23,16 @@ impl<Is, E, V> IntervalsCache<Is, E, V> {
     }
 }
 
-impl<Is, E, V> Intervals for IntervalsCache<Is, E, V>
+impl<Is> Intervals for IntervalsCache<Is>
 where
-    Is: Intervals<Endpoint = E, Value = V>,
-    E: Clone,
-    V: Clone,
-    LeftT<E>: PartialOrd<LeftT<E>>,
-    LeftT<E>: PartialOrd<RightT<E>>,
+    Is: Intervals,
+    Is::Endpoint: Clone,
+    Is::Value: Clone,
+    LeftT<Is::Endpoint>: PartialOrd<LeftT<Is::Endpoint>>,
+    LeftT<Is::Endpoint>: PartialOrd<RightT<Is::Endpoint>>,
 {
-    type Endpoint = E;
-    type Value = V;
+    type Endpoint = Is::Endpoint;
+    type Value = Is::Value;
 
     fn peek_head(&mut self) -> Option<Interval<Self::Endpoint, Self::Value>> {
         self.head(self.pos.clone())
@@ -59,7 +65,7 @@ where
                 Some(ref ps) => {
                     if ps == p {
                         self.value.clone()
-                    } else if (ps < p) {
+                    } else if ps < p {
                         match self.value {
                             Some(ref v) => {
                                 if p <= &v.right() {
