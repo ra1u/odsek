@@ -3,6 +3,7 @@ use core::cmp::Ordering;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
+use crate::IntervalsCache;
 use crate::IntervalsSingle;
 
 use crate::IntervalsMap;
@@ -168,7 +169,11 @@ pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsOr<Ia, Ib> {
     IntervalsOr::new(a, b)
 }
 
-#[cfg(feature = "operators")]
+pub fn or_cached<Ia, Ib, E, V>(a: Ia, b: Ib) -> IntervalsCache<IntervalsOr<Ia, Ib>, E, V> {
+    let io = IntervalsOr::new(a, b);
+    IntervalsCache::new(io)
+}
+
 impl<Ia, Ib, Ic> BitOr<Ic> for IntervalsOr<Ia, Ib> {
     type Output = IntervalsOr<Self, Ic>;
     fn bitor(self, c: Ic) -> Self::Output {
