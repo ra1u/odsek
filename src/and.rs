@@ -109,6 +109,9 @@ where
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }
+    fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Self::Value>> {
+        None
+    }
 }
 
 /// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .

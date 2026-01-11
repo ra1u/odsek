@@ -93,7 +93,7 @@ where
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }
-    fn head(&mut self, pos: LeftT<Self::Endpoint>) -> Option<Interval<E, Self::Value>> {
+    fn head(&mut self, pos:  Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Self::Value>> {
         let i_a = self.i_a.head(pos.clone());
         let i_b = self.i_b.head(pos.clone());
         // one is none
@@ -113,17 +113,23 @@ where
         }
 
         let a = i_a.unwrap();
-        let a1 = if a.left() < pos.clone() {
-            pos.clone()
-        } else {
-            a.left()
+        let a1 = match pos.clone() {
+           Some(p) => if a.left() < p.clone() {
+                p.clone()
+            } else {
+                a.left()
+            },
+            None => a.left()
         };
 
         let b = i_b.unwrap();
-        let b1 = if b.left() < pos.clone() {
-            pos.clone()
-        } else {
-            b.left()
+        let b1 = match pos {
+            Some(p) => if b.left() < p.clone() {
+                p.clone()
+            } else {
+                b.left()
+            },
+            None => b.left()
         };
 
         use Ordering::*;
@@ -183,7 +189,9 @@ impl<It, T, F, Ic> BitOr<Ic> for IntervalsMap<It, T, F> {
 }
 
 #[cfg(feature = "operators")]
-impl<It, Ic> BitOr<Ic> for IntervalsIntoIter<It> {
+impl<It, Ic> BitOr<Ic> for IntervalsIntoIter<It> where 
+    It : Intervals, 
+    Ic : Intervals {
     type Output = IntervalsOr<Self, Ic>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)

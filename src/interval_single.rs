@@ -38,12 +38,17 @@ where
 
     fn head(
         &mut self,
-        pos: LeftT<Self::Endpoint>,
+        pos: Option<LeftT<Self::Endpoint>>,
     ) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        if pos < self.v.right() {
-            Some(self.v.clone())
-        } else {
-            None
+        match pos {
+            Some(p) => {
+                if p < self.v.right() {
+                    Some(self.v.clone())
+                } else {
+                    None
+                }
+            }
+            None => Some(self.v.clone()),
         }
     }
 }
