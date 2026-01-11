@@ -21,7 +21,10 @@ where
 
     fn forward(&mut self, pos: LeftT<Self::Endpoint>) {}
 
-    fn head(&mut self, _: Option<LeftT<Self::Endpoint>>) -> Option<Interval<Self::Endpoint, Self::Value>> {
+    fn head(
+        &mut self,
+        _: Option<LeftT<Self::Endpoint>>,
+    ) -> Option<Interval<Self::Endpoint, Self::Value>> {
         None
     }
 }
