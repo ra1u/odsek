@@ -15,6 +15,7 @@ impl<E, V> IntervalsSingle<E, V> {
 impl<E, V> Intervals for IntervalsSingle<E, V>
 where
     E: Clone,
+    LeftT<E>: Ord,
     LeftT<E>: PartialOrd<LeftT<E>>,
     LeftT<E>: PartialOrd<RightT<E>>,
     V: Copy,
@@ -42,8 +43,12 @@ where
     ) -> Option<Interval<Self::Endpoint, Self::Value>> {
         match pos {
             Some(p) => {
-                if p < self.v.right() {
+                if p <= self.v.right() {
                     Some(self.v.clone())
+                    /* 
+                    let r = Interval::new_lr(self.v.left().max(p), self.v.right(), self.v.value().clone());
+                    Some(r)
+                    */
                 } else {
                     None
                 }

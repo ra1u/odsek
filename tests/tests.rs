@@ -64,6 +64,7 @@ mod tests {
                             ni(&p2, &p3, &tt),
                             ni(&p3.toggle_ref(), &p4, &ft),
                         ];
+                        
                         assert_eq!(i1, v1);
 
                         let i1 = iter_or_gen((&p2, &p4), (&p1, &p3));
