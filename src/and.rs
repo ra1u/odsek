@@ -67,6 +67,8 @@ where
     Ia: Intervals<Endpoint = E>,
     Ib: Intervals<Endpoint = E>,
     E: Clone,
+    LeftT<E>: Ord,
+    RightT<E>: Ord,
     LeftT<E>: PartialOrd<LeftT<E>>,
     LeftT<E>: PartialOrd<RightT<E>>,
     RightT<E>: PartialOrd<LeftT<E>>,
@@ -109,8 +111,35 @@ where
         self.i_a.forward(pos.clone());
         self.i_b.forward(pos);
     }
+
     fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Self::Value>> {
-        None
+        let mut ha = self.i_a.head(pos.clone())?;
+        let mut pos = match pos {
+            None => ha.left(),
+            Some(p) => ha.left().max(p),
+        };
+        let mut hb = self.i_b.head(Some(pos.clone()))?;
+        pos = hb.left().max(pos.clone());
+        loop {
+            let mut ok = true;
+            if pos > ha.right() {
+                ok = false;
+                pos = hb.left().max(pos);
+                ha = self.i_a.head(Some(pos.clone()))?;
+            }
+            if pos > hb.right() {
+                ok = false;
+                pos = ha.left().max(pos);
+                hb = self.i_b.head(Some(pos.clone()))?;
+            }
+            if ok {
+                break;
+            }
+        }
+        let e1 = ha.left().max(hb.left());
+        let e2 = ha.right().min(ha.right());
+        debug_assert!(pos.clone() <= e2.clone());
+        Some(Interval::new_lr(e1, e2, (ha.value, hb.value)))
     }
 }
 
