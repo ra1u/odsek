@@ -47,7 +47,30 @@ where
     }
 
     fn head(&mut self, pos: Option<LeftT<E>>) -> Option<Interval<E, V>> {
-        None
+        if self.array.len() == 0 {
+            return None;
+        }
+        if pos.is_none() {
+            return Some(self.array[0].clone());
+        }
+        let _pos = pos.unwrap();
+        let mut head = 0;
+        let mut n = self.array.len();
+        while n > 0 {
+            let step = n / 2;
+            let p = head + step;
+            if _pos <= self.array[p].right() {
+                n = step;
+            } else {
+                head = p + 1;
+                n -= step + 1;
+            }
+        }
+        if head == self.array.len() {
+            None // end of stream
+        } else {
+            Some(self.array[head].clone())
+        }
     }
 }
 
