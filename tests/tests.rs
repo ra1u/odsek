@@ -370,10 +370,10 @@ mod tests {
 
         let iah = ia.head(None);
         // compose two intervals applying union operation
-        //let ic = ia & ib;
+        let ic = ia & ib;
 
         //let ich = ic.head(None);
-        /* 
+        
         // convert into vector of intervals
         let vc = ic.into_iter().collect::<Vec<_>>();
 
@@ -387,7 +387,7 @@ mod tests {
                 oc(9, 11, ("A3", "B2")),
             )
         );
-        */
+        
     }
 
     #[test]
