@@ -51,9 +51,3 @@ pub use self::iterator::*;
 
 mod interval_single;
 pub use self::interval_single::*;
-
-mod map;
-pub use self::map::*;
-
-mod intervals_cache;
-pub use self::intervals_cache::*;

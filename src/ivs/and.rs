@@ -2,6 +2,8 @@ use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
 use crate::IntervalsCache;
+#[cfg(feature = "operators")]
+use crate::IntervalsFromArray;
 use crate::IntervalsMap;
 use crate::IntervalsSingle;
 
@@ -181,6 +183,18 @@ where
 {
     type Output = IntervalsWrap<IntervalsAnd<Self, Ic>>;
     fn bitand(self, c: Ic) -> Self::Output {
+        and(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<'a, E, V, Rhs> BitAnd<Rhs> for IntervalsFromArray<'a, E, V>
+where
+    Self: Intervals,
+    Rhs: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
+{
+    type Output = IntervalsWrap<IntervalsAnd<Self, Rhs>>;
+    fn bitand(self, c: Rhs) -> Self::Output {
         and(self, c)
     }
 }

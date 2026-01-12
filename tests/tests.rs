@@ -363,9 +363,7 @@ mod tests {
 
         // convert vectors into intervals
         let mut ia = IntervalsFromArray::new(va.as_slice());
-        //let mut ia = IntervalsWrap::new(ia);
-        let ib = IntervalsFromArray::new(vb.as_slice());
-        let ib = IntervalsWrap::new(ib);
+        let mut ib = IntervalsFromArray::new(vb.as_slice());
 
         let iah = ia.head(None);
         // compose two intervals applying union operation
@@ -390,7 +388,6 @@ mod tests {
 
     #[test]
     fn test_and_vec_ref() {
-        /*
         fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
             Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
         }
@@ -412,8 +409,8 @@ mod tests {
         let vb = vec![oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
         // convert vectors into intervals
-        let ia = IntervalsFromIterator::new(va.iter().map(|x| x.ref_val()));
-        let ib = IntervalsFromIterator::new(vb.iter().map(|x| x.ref_val()));
+        let ia = IntervalsFromArray::new(va.as_slice());
+        let ib = IntervalsFromArray::new(vb.as_slice());
 
         // compose two intervals applying union operation
         let ic = ia & ib;
@@ -424,12 +421,11 @@ mod tests {
         assert_eq!(
             vc,
             vec!(
-                oc(2, 3, (&"A1", &"B1")),
-                co(4, 6, (&"A2", &"B1")),
-                co(6, 7, (&"A2", &"B2")),
-                oc(9, 11, (&"A3", &"B2")),
+                oc(2, 3, ("A1", "B1")),
+                co(4, 6, ("A2", "B1")),
+                co(6, 7, ("A2", "B2")),
+                oc(9, 11, ("A3", "B2")),
             )
         );
-        */
     }
 }

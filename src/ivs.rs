@@ -9,3 +9,9 @@ pub use self::or::*;
 
 pub(crate) mod and;
 pub use self::and::*;
+
+pub(crate) mod map;
+pub use self::map::*;
+
+pub(crate) mod cache;
+pub use self::cache::*;
