@@ -1,3 +1,4 @@
+use crate::IntervalsCache;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
@@ -145,25 +146,23 @@ where
 
 /// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .
 /// both Intervals should have same [Position](./trait.Intervals.html#associatedtype.Position) type.
-pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsAnd<Ia, Ib>
+pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsAnd<Ia, Ib>>
 where
     Ia: Intervals,
     Ib: Intervals<Endpoint = <Ia as Intervals>::Endpoint>,
 {
-    IntervalsAnd::new(a, b)
+    let iand = IntervalsAnd::new(a, b);
+    IntervalsWrap::new(iand)
 }
 
-#[cfg(feature = "operators")]
-impl<Ia, Ib, Ic> BitAnd<Ic> for IntervalsAnd<Ia, Ib>
+pub fn and_cached<Ia, Ib>(a: Ia, b: Ib) -> IntervalsCache<IntervalsAnd<Ia, Ib>>
 where
-    Self: Intervals,
-    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
+    IntervalsAnd<Ia, Ib>: Intervals,
 {
-    type Output = IntervalsAnd<Self, Ic>;
-    fn bitand(self, c: Ic) -> Self::Output {
-        and(self, c)
-    }
+    let io = IntervalsAnd::new(a, b);
+    IntervalsCache::new(io)
 }
+
 
 #[cfg(feature = "operators")]
 impl<T, V, Ic> BitAnd<Ic> for IntervalsSingle<T, V>
@@ -171,11 +170,13 @@ where
     Self: Intervals,
     Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
-    type Output = IntervalsAnd<Self, Ic>;
+    type Output = IntervalsWrap<IntervalsAnd<Self, Ic>>;
     fn bitand(self, c: Ic) -> Self::Output {
         and(self, c)
     }
 }
+
+
 
 #[cfg(feature = "operators")]
 impl<It, T, V, Ic> BitAnd<Ic> for IntervalsMap<It, T, V>
@@ -183,7 +184,7 @@ where
     Self: Intervals,
     Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
-    type Output = IntervalsAnd<Self, Ic>;
+    type Output = IntervalsWrap<IntervalsAnd<Self, Ic>>;
     fn bitand(self, c: Ic) -> Self::Output {
         and(self, c)
     }
@@ -195,19 +196,7 @@ where
     Self: Intervals,
     Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
 {
-    type Output = IntervalsAnd<Self, Ic>;
-    fn bitand(self, c: Ic) -> Self::Output {
-        and(self, c)
-    }
-}
-
-#[cfg(feature = "operators")]
-impl<It, Ic> BitAnd<Ic> for IntervalsIntoIter<It>
-where
-    Self: Intervals,
-    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
-{
-    type Output = IntervalsAnd<Self, Ic>;
+    type Output = IntervalsWrap<IntervalsAnd<Self, Ic>>;
     fn bitand(self, c: Ic) -> Self::Output {
         and(self, c)
     }
