@@ -1,5 +1,7 @@
 use core::cmp::Ordering;
 
+#[cfg(feature = "operators")]
+use crate::IntervalsFromArray;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
@@ -196,6 +198,19 @@ impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
         or(self, c)
     }
 }
+
+#[cfg(feature = "operators")]
+impl<'a, E, V, Rhs> BitOr<Rhs> for IntervalsFromArray<'a, E, V>
+where
+    Self: Intervals,
+    Rhs: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
+{
+    type Output = IntervalsWrap<IntervalsOr<Self, Rhs>>;
+    fn bitor(self, c: Rhs) -> Self::Output {
+        or(self, c)
+    }
+}
+
 
 #[cfg(feature = "operators")]
 impl<It, T, F, Ic> BitOr<Ic> for IntervalsMap<It, T, F> {
