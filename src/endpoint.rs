@@ -173,21 +173,26 @@ where
     }
 }
 
-impl<T> Eq for LeftT<EndpointOC<T>> where T : Eq {}
-impl<T> Eq for RightT<EndpointOC<T>> where T : Eq {}
+impl<T> Eq for LeftT<EndpointOC<T>> where T: Eq {}
+impl<T> Eq for RightT<EndpointOC<T>> where T: Eq {}
 
-impl<T> Ord for LeftT<EndpointOC<T>> where T : Ord {
+impl<T> Ord for LeftT<EndpointOC<T>>
+where
+    T: Ord,
+{
     fn cmp(&self, other: &Self) -> Ordering {
         self.partial_cmp(other).unwrap()
     }
 }
 
-impl<T> Ord for RightT<EndpointOC<T>> where T : Ord {
+impl<T> Ord for RightT<EndpointOC<T>>
+where
+    T: Ord,
+{
     fn cmp(&self, other: &Self) -> Ordering {
         self.partial_cmp(other).unwrap()
     }
-} 
-
+}
 
 impl<E> EndpointOC<E> {
     pub fn is_open(&self) -> bool {

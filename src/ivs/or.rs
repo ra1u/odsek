@@ -189,7 +189,6 @@ where
     }
 }
 
-
 #[cfg(feature = "operators")]
 impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
     type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;

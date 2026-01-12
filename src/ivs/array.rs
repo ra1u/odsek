@@ -1,6 +1,4 @@
-
-use crate::{Intervals, interval::*};
- 
+use crate::{interval::*, Intervals};
 
 pub struct IntervalsFromArray<'a, E, V> {
     pos: usize,
@@ -48,8 +46,6 @@ where
         }
     }
 }
-
-
 
 #[cfg(test)]
 mod tests {

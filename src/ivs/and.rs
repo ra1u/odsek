@@ -1,7 +1,7 @@
-use crate::IntervalsCache;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
+use crate::IntervalsCache;
 use crate::IntervalsMap;
 use crate::IntervalsSingle;
 
@@ -36,8 +36,8 @@ use core::ops::BitAnd;
 /// // create 2 vectors of intervals
 /// let va = vec! [cc(1,3,"A1"),oc(5,6,"A2")];
 /// let vb = vec![oo(2,6,"B1"),co(6,8,"B2")];
-/// 
-/// /* 
+///
+/// /*
 /// // convert vectors into intervals
 /// let ia = IntervalsFromIterator::new(va.into_iter());
 /// let ib = IntervalsFromIterator::new(vb.into_iter());
@@ -147,8 +147,7 @@ where
 
 /// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .
 /// both Intervals should have same [Position](./trait.Intervals.html#associatedtype.Position) type.
-pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsAnd<Ia, Ib>>
-{
+pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsAnd<Ia, Ib>> {
     let iand = IntervalsAnd::new(a, b);
     IntervalsWrap::new(iand)
 }
@@ -165,15 +164,14 @@ where
 impl<I, Rhs> BitAnd<Rhs> for IntervalsWrap<I>
 where
     IntervalsAnd<Self, Rhs>: Intervals,
-    I : Intervals,
-    Rhs : Intervals,
+    I: Intervals,
+    Rhs: Intervals,
 {
     type Output = IntervalsWrap<IntervalsAnd<Self, Rhs>>;
     fn bitand(self, c: Rhs) -> Self::Output {
         and(self, c)
     }
 }
-
 
 #[cfg(feature = "operators")]
 impl<T, V, Ic> BitAnd<Ic> for IntervalsSingle<T, V>
@@ -187,8 +185,6 @@ where
     }
 }
 
-
-
 #[cfg(feature = "operators")]
 impl<It, T, V, Ic> BitAnd<Ic> for IntervalsMap<It, T, V>
 where
@@ -200,4 +196,3 @@ where
         and(self, c)
     }
 }
-
