@@ -45,6 +45,10 @@ where
             }
         }
     }
+
+    fn head(&mut self, pos: Option<LeftT<E>>) -> Option<Interval<E, V>> {
+        None
+    }
 }
 
 #[cfg(test)]

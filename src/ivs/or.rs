@@ -1,11 +1,11 @@
 use core::cmp::Ordering;
 
-#[cfg(feature = "operators")]
-use crate::IntervalsFromArray;
 use crate::interval::*;
 use crate::intervals::*;
 use crate::iterator::*;
 use crate::IntervalsCache;
+#[cfg(feature = "operators")]
+use crate::IntervalsFromArray;
 use crate::IntervalsSingle;
 
 use crate::IntervalsMap;
@@ -210,7 +210,6 @@ where
         or(self, c)
     }
 }
-
 
 #[cfg(feature = "operators")]
 impl<It, T, F, Ic> BitOr<Ic> for IntervalsMap<It, T, F> {

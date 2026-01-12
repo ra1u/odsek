@@ -9,11 +9,8 @@ pub trait Intervals {
     fn head(
         &mut self,
         _: Option<LeftT<Self::Endpoint>>,
-    ) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        None
-    }
+    ) -> Option<Interval<Self::Endpoint, Self::Value>>;
 }
-
 pub struct IntervalsWrap<W> {
     pub wrap: W,
 }

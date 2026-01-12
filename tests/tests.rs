@@ -362,11 +362,9 @@ mod tests {
         let vb = vec![oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
         // convert vectors into intervals
-        let mut ia = IntervalsFromArray::new(va.as_slice());
-        let mut ib = IntervalsFromArray::new(vb.as_slice());
+        let ia = IntervalsFromArray::new(va.as_slice());
+        let ib = IntervalsFromArray::new(vb.as_slice());
 
-        let iah = ia.head(None);
-        // compose two intervals applying union operation
         let ic = ia & ib;
 
         //let ich = ic.head(None);
