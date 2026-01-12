@@ -40,8 +40,8 @@
 mod interval;
 pub use self::interval::*;
 
-mod interval_oc;
-pub use self::interval_oc::*;
+mod endpoint;
+pub use self::endpoint::*;
 
 mod intervals;
 pub use self::intervals::*;
