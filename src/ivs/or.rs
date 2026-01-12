@@ -30,6 +30,8 @@ where
     Ia: Intervals<Endpoint = E>,
     Ib: Intervals<Endpoint = E>,
     E: Clone + EndpointToggle,
+    LeftT<E>: Ord,
+    RightT<E>: Ord,
     LeftT<E>: PartialOrd<LeftT<E>>,
     LeftT<E>: PartialOrd<RightT<E>>,
     RightT<E>: PartialOrd<LeftT<E>>,
@@ -102,14 +104,20 @@ where
         // one is none
         if i_a.is_none() {
             return i_b.map(|v| Interval {
-                left_endpoint: v.left(),
+                left_endpoint: match pos {
+                    None => v.left().clone(),
+                    Some(p) => v.left().max(p),
+                },
                 right_endpoint: v.right(),
                 value: (None, Some(v.value())),
             });
         }
         if i_b.is_none() {
             return i_a.map(|v| Interval {
-                left_endpoint: v.left(),
+                left_endpoint: match pos {
+                    None => v.left().clone(),
+                    Some(p) => v.left().max(p),
+                },
                 right_endpoint: v.right(),
                 value: (Some(v.value()), None),
             });
@@ -117,25 +125,13 @@ where
 
         let a = i_a.unwrap();
         let a1 = match pos.clone() {
-            Some(p) => {
-                if a.left() < p.clone() {
-                    p.clone()
-                } else {
-                    a.left()
-                }
-            }
+            Some(p) => a.left().max(p),
             None => a.left(),
         };
 
         let b = i_b.unwrap();
         let b1 = match pos {
-            Some(p) => {
-                if b.left() < p.clone() {
-                    p.clone()
-                } else {
-                    b.left()
-                }
-            }
+            Some(p) => b.left().max(p),
             None => b.left(),
         };
 
@@ -143,24 +139,17 @@ where
 
         let r = match a1.partial_cmp(&b1).unwrap() {
             Less => {
-                let b2 = b1.into_right();
-                let right: RightT<E> = if a.right() < b2 { a.right() } else { b2 };
-                debug_assert!(a1 <= right);
+                let right= a.right().min(b1.into_right());
                 Interval::new_lr(a1, right, (Some(a.value()), None))
             }
             Greater => {
-                let a2 = a1.into_right();
-                let right: RightT<E> = if b.right() < a2 { b.right() } else { a2 };
+                let right: RightT<E> =  b.right().min(a1.into_right()); 
                 debug_assert!(b1 <= right);
                 Interval::new_lr(b1, right, (None, Some(b.value())))
             }
             Equal => {
-                let c = if a.right() < b.right() {
-                    a.right()
-                } else {
-                    b.right()
-                };
-                Interval::new_lr(a.left(), c, (Some(a.value()), Some(b.value())))
+                let c = a.right().min(b.right());
+                Interval::new_lr(a1, c, (Some(a.value()), Some(b.value())))
             }
         };
         Some(r)
