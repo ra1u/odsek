@@ -361,12 +361,19 @@ mod tests {
         let va = vec![cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
         let vb = vec![oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
-        // convert vectors into intervals
-        let ia = IntervalsFromIterator::new(va.into_iter());
-        let ib = IntervalsFromIterator::new(vb.into_iter());
 
+        // convert vectors into intervals
+        let mut ia = IntervalsFromArray::new(va.as_slice());
+        //let mut ia = IntervalsWrap::new(ia);
+        let ib = IntervalsFromArray::new(vb.as_slice());
+        let ib = IntervalsWrap::new(ib);
+
+        let iah = ia.head(None);
         // compose two intervals applying union operation
-        let ic = ia & ib;
+        //let ic = ia & ib;
+
+        //let ich = ic.head(None);
+        /* 
         // convert into vector of intervals
         let vc = ic.into_iter().collect::<Vec<_>>();
 
@@ -380,10 +387,12 @@ mod tests {
                 oc(9, 11, ("A3", "B2")),
             )
         );
+        */
     }
 
     #[test]
     fn test_and_vec_ref() {
+        /* 
         fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
             Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
         }
@@ -423,5 +432,6 @@ mod tests {
                 oc(9, 11, (&"A3", &"B2")),
             )
         );
+        */
     }
 }

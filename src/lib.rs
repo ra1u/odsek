@@ -43,20 +43,11 @@ pub use self::interval::*;
 mod endpoint;
 pub use self::endpoint::*;
 
-mod intervals;
-pub use self::intervals::*;
+pub(crate) mod ivs;
+pub use self::ivs::*;
 
 mod iterator;
 pub use self::iterator::*;
-
-mod or;
-pub use self::or::*;
-
-mod and;
-pub use self::and::*;
-
-mod util;
-pub use self::util::*;
 
 mod interval_single;
 pub use self::interval_single::*;

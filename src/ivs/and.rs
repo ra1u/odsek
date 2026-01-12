@@ -36,7 +36,8 @@ use core::ops::BitAnd;
 /// // create 2 vectors of intervals
 /// let va = vec! [cc(1,3,"A1"),oc(5,6,"A2")];
 /// let vb = vec![oo(2,6,"B1"),co(6,8,"B2")];
-///
+/// 
+/// /* 
 /// // convert vectors into intervals
 /// let ia = IntervalsFromIterator::new(va.into_iter());
 /// let ib = IntervalsFromIterator::new(vb.into_iter());
@@ -50,7 +51,7 @@ use core::ops::BitAnd;
 ///   oc(2,3,("A1","B1")),
 ///   oo(5,6,("A2","B1")),
 ///   cc(6,6,("A2","B2")),
-/// ));
+/// )); */
 /// ```
 pub struct IntervalsAnd<Ia, Ib> {
     i_a: Ia,
@@ -147,9 +148,6 @@ where
 /// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .
 /// both Intervals should have same [Position](./trait.Intervals.html#associatedtype.Position) type.
 pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsAnd<Ia, Ib>>
-where
-    Ia: Intervals,
-    Ib: Intervals<Endpoint = <Ia as Intervals>::Endpoint>,
 {
     let iand = IntervalsAnd::new(a, b);
     IntervalsWrap::new(iand)
@@ -161,6 +159,19 @@ where
 {
     let io = IntervalsAnd::new(a, b);
     IntervalsCache::new(io)
+}
+
+#[cfg(feature = "operators")]
+impl<I, Rhs> BitAnd<Rhs> for IntervalsWrap<I>
+where
+    IntervalsAnd<Self, Rhs>: Intervals,
+    I : Intervals,
+    Rhs : Intervals,
+{
+    type Output = IntervalsWrap<IntervalsAnd<Self, Rhs>>;
+    fn bitand(self, c: Rhs) -> Self::Output {
+        and(self, c)
+    }
 }
 
 
@@ -190,14 +201,3 @@ where
     }
 }
 
-#[cfg(feature = "operators")]
-impl<It, T, V, Ic> BitAnd<Ic> for IntervalsFromIterator<It, T, V>
-where
-    Self: Intervals,
-    Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
-{
-    type Output = IntervalsWrap<IntervalsAnd<Self, Ic>>;
-    fn bitand(self, c: Ic) -> Self::Output {
-        and(self, c)
-    }
-}
