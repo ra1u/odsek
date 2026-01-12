@@ -141,7 +141,7 @@ where
             }
         }
         let e1 = ha.left().max(hb.left());
-        let e2 = ha.right().min(ha.right());
+        let e2 = ha.right().min(hb.right());
         debug_assert!(pos.clone() <= e2.clone());
         Some(Interval::new_lr(e1, e2, (ha.value, hb.value)))
     }
