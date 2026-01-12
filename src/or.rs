@@ -165,8 +165,9 @@ where
     }
 }
 
-pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsOr<Ia, Ib> {
-    IntervalsOr::new(a, b)
+pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsOr<Ia, Ib>> {
+    let ior = IntervalsOr::new(a, b);
+    IntervalsWrap::new(ior)
 }
 
 pub fn or_cached<Ia, Ib>(a: Ia, b: Ib) -> IntervalsCache<IntervalsOr<Ia, Ib>>
@@ -178,31 +179,20 @@ where
 }
 
 #[cfg(feature = "operators")]
-impl<Ia, Ib, Ic> BitOr<Ic> for IntervalsOr<Ia, Ib>
+impl<I, Rhs> BitOr<Rhs> for IntervalsWrap<I>
 where
-    IntervalsOr<Self, Ic>: Intervals,
-    Ic: Intervals,
+    IntervalsOr<Self, Rhs>: Intervals,
 {
-    type Output = IntervalsCache<IntervalsOr<Self, Ic>>; //IntervalsOr<Self, Ic>;
-    fn bitor(self, c: Ic) -> Self::Output {
-        or_cached(self, c)
-    }
-}
-
-#[cfg(feature = "operators")]
-impl<It, Rhs> BitOr<Rhs> for IntervalsCache<It>
-where
-    It: Intervals,
-{
-    type Output = IntervalsOr<Self, Rhs>;
+    type Output = IntervalsWrap<IntervalsOr<Self, Rhs>>;
     fn bitor(self, c: Rhs) -> Self::Output {
         or(self, c)
     }
 }
 
+
 #[cfg(feature = "operators")]
 impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
-    type Output = IntervalsOr<Self, Ic>;
+    type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)
     }
@@ -210,8 +200,20 @@ impl<T, V, Ic> BitOr<Ic> for IntervalsSingle<T, V> {
 
 #[cfg(feature = "operators")]
 impl<It, T, F, Ic> BitOr<Ic> for IntervalsMap<It, T, F> {
-    type Output = IntervalsOr<Self, Ic>;
+    type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<It, Rhs> BitOr<Rhs> for IntervalsCache<It>
+where
+    It: Intervals,
+    IntervalsOr<Self, Rhs>: Intervals,
+{
+    type Output = IntervalsCache<IntervalsOr<Self, Rhs>>;
+    fn bitor(self, c: Rhs) -> Self::Output {
+        or_cached(self, c)
     }
 }

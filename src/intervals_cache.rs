@@ -21,6 +21,10 @@ where
             value: None,
         }
     }
+
+    pub fn uncache(self) -> Is {
+        self.intervals
+    }
 }
 
 impl<Is> Intervals for IntervalsCache<Is>
