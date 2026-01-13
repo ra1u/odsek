@@ -15,3 +15,6 @@ pub use self::map::*;
 
 pub(crate) mod cache;
 pub use self::cache::*;
+
+pub(crate) mod single;
+pub use self::single::*;

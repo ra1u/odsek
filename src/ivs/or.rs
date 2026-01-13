@@ -2,15 +2,12 @@ use core::cmp::Ordering;
 
 use crate::interval::*;
 use crate::intervals::*;
-use crate::iterator::*;
 use crate::IntervalsCache;
+
 #[cfg(feature = "operators")]
 use crate::IntervalsFromArray;
-use crate::IntervalsSingle;
-
 use crate::IntervalsMap;
-
-#[cfg(feature = "operators")]
+use crate::IntervalsSingle;
 use core::ops::BitOr;
 
 //#[derive(Sized)]
@@ -139,11 +136,11 @@ where
 
         let r = match a1.partial_cmp(&b1).unwrap() {
             Less => {
-                let right= a.right().min(b1.into_right());
+                let right = a.right().min(b1.into_right());
                 Interval::new_lr(a1, right, (Some(a.value()), None))
             }
             Greater => {
-                let right: RightT<E> =  b.right().min(a1.into_right()); 
+                let right: RightT<E> = b.right().min(a1.into_right());
                 debug_assert!(b1 <= right);
                 Interval::new_lr(b1, right, (None, Some(b.value())))
             }

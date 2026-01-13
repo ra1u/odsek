@@ -1,13 +1,11 @@
 use crate::interval::*;
 use crate::intervals::*;
-use crate::iterator::*;
 use crate::IntervalsCache;
+
 #[cfg(feature = "operators")]
 use crate::IntervalsFromArray;
 use crate::IntervalsMap;
 use crate::IntervalsSingle;
-
-#[cfg(feature = "operators")]
 use core::ops::BitAnd;
 
 /// Intervals returned when appliyng & opetaror on two Intervals

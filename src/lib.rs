@@ -48,6 +48,3 @@ pub use self::ivs::*;
 
 mod iterator;
 pub use self::iterator::*;
-
-mod interval_single;
-pub use self::interval_single::*;

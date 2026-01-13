@@ -44,11 +44,12 @@ where
         match pos {
             Some(p) => {
                 if p <= self.v.right() {
-                    Some(self.v.clone())
-                    /* 
-                    let r = Interval::new_lr(self.v.left().max(p), self.v.right(), self.v.value().clone());
+                    let r = Interval::new_lr(
+                        self.v.left().max(p),
+                        self.v.right(),
+                        self.v.value().clone(),
+                    );
                     Some(r)
-                    */
                 } else {
                     None
                 }
