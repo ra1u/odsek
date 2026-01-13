@@ -1,13 +1,12 @@
 use crate::{interval::*, Intervals};
 
 pub struct IntervalsFromArray<'a, E, V> {
-    pos: usize,
     array: &'a [Interval<E, V>],
 }
 
 impl<'a, E, V> IntervalsFromArray<'a, E, V> {
     pub fn new(array: &'a [Interval<E, V>]) -> Self {
-        Self { pos: 0, array }
+        Self { array }
     }
 }
 
