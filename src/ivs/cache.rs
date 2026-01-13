@@ -30,10 +30,9 @@ where
 impl<Is> Intervals for IntervalsCache<Is>
 where
     Is: Intervals,
-    Is::Endpoint: Clone,
+    Is::Endpoint: Clone + EndpointToggle,
     Is::Value: Clone,
-    LeftT<Is::Endpoint>: PartialOrd<LeftT<Is::Endpoint>>,
-    LeftT<Is::Endpoint>: PartialOrd<RightT<Is::Endpoint>>,
+    LeftT<Is::Endpoint>: Ord,
 {
     type Endpoint = Is::Endpoint;
     type Value = Is::Value;
@@ -64,7 +63,7 @@ where
                     } else if ps < p {
                         match self.value {
                             Some(ref v) => {
-                                if p <= &v.right() {
+                                if p < &v.right().into_left() {
                                     self.value.clone()
                                 } else {
                                     self.pos = pos.clone();
