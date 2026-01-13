@@ -20,31 +20,6 @@ where
     type Endpoint = E;
     type Value = V;
 
-    fn peek_head(&mut self) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        if self.pos < self.array.len() {
-            let a = self.array[self.pos].clone();
-            Some(a)
-        } else {
-            None
-        }
-    }
-
-    fn forward(&mut self, _pos: LeftT<E>) {
-        let mut head = self.pos;
-        let mut n = self.array.len() - self.pos;
-        self.pos = self.array.len();
-        while n > 0 {
-            let step = n / 2;
-            let p = head + step;
-            if _pos <= self.array[p].right() {
-                self.pos = p;
-                n = step;
-            } else {
-                head = p + 1;
-                n -= step + 1;
-            }
-        }
-    }
 
     fn head(&mut self, pos: Option<LeftT<E>>) -> Option<Interval<E, V>> {
         if self.array.len() == 0 {
@@ -132,12 +107,10 @@ mod tests {
                     )
                 };
 
-                ia.forward(ep.clone());
-                let iah = ia.peek_head().map(mapf);
+                let iah = ia.head(Some(ep.clone())).map(mapf);
                 assert_eq!(iah, ep_expected);
 
-                ib.forward(ep);
-                let ibh = ib.peek_head().map(mapf);
+                let ibh = ib.head(Some(ep)).map(mapf);
                 assert_eq!(ibh, ep_expected);
             }
         }
@@ -182,12 +155,10 @@ mod tests {
                     )
                 };
 
-                ia.forward(ep.clone());
-                let iah = ia.peek_head().map(mapf);
+                let iah = ia.head(Some(ep.clone())).map(mapf);
                 assert_eq!(iah, ep_expected);
 
-                ib.forward(ep);
-                let ibh = ib.peek_head().map(mapf);
+                let ibh = ib.head(Some(ep)).map(mapf);
                 assert_eq!(ibh, ep_expected);
             }
         }

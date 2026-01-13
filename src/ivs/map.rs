@@ -38,18 +38,7 @@ where
 {
     type Endpoint = E;
     type Value = Out;
-    fn peek_head(&mut self) -> Option<Interval<E, Out>> {
-        let v = self.it.peek_head()?;
-        Some(Interval::new_lr(
-            v.left(),
-            v.right(),
-            (self.fun)(&v.value()),
-        ))
-    }
-    fn forward(&mut self, pos: LeftT<E>) {
-        self.it.forward(pos.clone());
-        self.pos = Some(pos);
-    }
+
     fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Out>> {
         let v = self.it.head(pos);
         match v {

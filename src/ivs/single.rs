@@ -22,20 +22,6 @@ where
 {
     type Endpoint = E;
     type Value = V;
-    fn peek_head(&mut self) -> Option<Interval<E, V>> {
-        let pos = self.pos.clone().unwrap_or(self.v.left());
-        let v_left = self.v.left();
-        let left = if v_left <= pos { pos } else { self.v.left() };
-        if left <= self.v.right() {
-            Some(Interval::new_lr(left, self.v.right(), self.v.value()))
-        } else {
-            None
-        }
-    }
-    fn forward(&mut self, pos: LeftT<E>) {
-        assert!(self.pos.is_none() || (self.pos.clone().unwrap() <= pos));
-        self.pos = Some(pos);
-    }
 
     fn head(
         &mut self,

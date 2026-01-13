@@ -38,13 +38,6 @@ where
     type Endpoint = Is::Endpoint;
     type Value = Is::Value;
 
-    fn peek_head(&mut self) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        self.head(self.pos.clone())
-    }
-
-    fn forward(&mut self, pos: LeftT<Self::Endpoint>) {
-        self.pos = Some(pos)
-    }
 
     fn head(
         &mut self,

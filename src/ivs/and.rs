@@ -80,39 +80,6 @@ where
 {
     type Endpoint = E;
     type Value = (Ia::Value, Ib::Value);
-    fn peek_head(&mut self) -> Option<Interval<E, Self::Value>> {
-        let mut ha = self.i_a.peek_head()?;
-        let mut hb = self.i_b.peek_head()?;
-        loop {
-            let left = if ha.left() <= hb.left() {
-                if ha.right() < hb.left() {
-                    self.i_a.forward(hb.left());
-                    ha = self.i_a.peek_head()?;
-                    continue;
-                }
-                hb.left()
-            } else {
-                if hb.right() < ha.left() {
-                    self.i_b.forward(ha.left());
-                    hb = self.i_b.peek_head()?;
-                    continue;
-                }
-                ha.left()
-            };
-
-            // right = min(ha.right(), hb.right())
-            let right = if ha.right() <= hb.right() {
-                ha.right()
-            } else {
-                hb.right()
-            };
-            return Some(Interval::new_lr(left, right, (ha.value(), hb.value())));
-        }
-    }
-    fn forward(&mut self, pos: LeftT<E>) {
-        self.i_a.forward(pos.clone());
-        self.i_b.forward(pos);
-    }
 
     fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Self::Value>> {
         let mut ha = self.i_a.head(pos.clone())?;

@@ -38,63 +38,7 @@ where
 {
     type Endpoint = E;
     type Value = (Option<Ia::Value>, Option<Ib::Value>);
-    fn peek_head(&mut self) -> Option<Interval<E, Self::Value>> {
-        //self.i_a.peek_head()
-        let ha = self.i_a.peek_head();
-        let hb = self.i_b.peek_head();
-        match ha {
-            None => hb.map(|b| Interval::new_lr(b.left(), b.right(), (None, Some(b.value())))),
-            Some(a) => match hb {
-                None => Some(Interval::new_lr(
-                    a.left(),
-                    a.right(),
-                    (Some(a.value()), None),
-                )),
-                Some(b) => {
-                    let al = a.left();
-                    let bl = b.left();
-                    let ar = a.right();
-                    let br = b.right();
-                    use Ordering::*;
-                    match al.partial_cmp(&bl).unwrap() {
-                        Less => {
-                            if ar <= bl {
-                                Some(Interval::new_lr(al, ar, (Some(a.value()), None)))
-                            } else {
-                                Some(Interval::new_lr(
-                                    al,
-                                    bl.into_right(),
-                                    (Some(a.value()), None),
-                                ))
-                            }
-                        }
-                        Equal => {
-                            if ar <= br {
-                                Some(Interval::new_lr(al, ar, (Some(a.value()), Some(b.value()))))
-                            } else {
-                                Some(Interval::new_lr(al, br, (Some(a.value()), Some(b.value()))))
-                            }
-                        }
-                        Greater => {
-                            if br <= al {
-                                Some(Interval::new_lr(bl, br, (None, Some(b.value()))))
-                            } else {
-                                Some(Interval::new_lr(
-                                    bl,
-                                    al.into_right(),
-                                    (None, Some(b.value())),
-                                ))
-                            }
-                        }
-                    }
-                }
-            },
-        }
-    }
-    fn forward(&mut self, pos: LeftT<E>) {
-        self.i_a.forward(pos.clone());
-        self.i_b.forward(pos);
-    }
+
     fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Self::Value>> {
         let i_a = self.i_a.head(pos.clone());
         let i_b = self.i_b.head(pos.clone());
