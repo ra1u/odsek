@@ -12,9 +12,9 @@ impl<'a, E, V> IntervalsFromArray<'a, E, V> {
 
 impl<'a, E, V> Intervals for IntervalsFromArray<'a, E, V>
 where
-    E: Clone,
+    E: Clone + EndpointToggle,
     V: Clone,
-    LeftT<E>: PartialOrd<RightT<E>>,
+    LeftT<E>: Ord,
 {
     type Endpoint = E;
     type Value = V;
@@ -32,7 +32,7 @@ where
         while n > 0 {
             let step = n / 2;
             let p = head + step;
-            if _pos <= self.array[p].right() {
+            if _pos < self.array[p].right().into_left() {
                 n = step;
             } else {
                 head = p + 1;
