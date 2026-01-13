@@ -19,7 +19,6 @@ where
     type Endpoint = E;
     type Value = V;
 
-
     fn head(&mut self, pos: Option<LeftT<E>>) -> Option<Interval<E, V>> {
         if self.array.len() == 0 {
             return None;

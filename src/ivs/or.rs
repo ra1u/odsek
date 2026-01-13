@@ -142,7 +142,7 @@ where
 }
 
 #[cfg(feature = "operators")]
-impl<It,  F, Ic> BitOr<Ic> for IntervalsMap<It,  F> {
+impl<It, F, Ic> BitOr<Ic> for IntervalsMap<It, F> {
     type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)

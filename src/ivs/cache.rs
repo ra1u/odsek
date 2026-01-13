@@ -38,7 +38,6 @@ where
     type Endpoint = Is::Endpoint;
     type Value = Is::Value;
 
-
     fn head(
         &mut self,
         pos: Option<LeftT<Self::Endpoint>>,
