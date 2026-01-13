@@ -2,7 +2,7 @@ use crate::{EndpointToggle, Interval, Intervals, LeftT};
 
 pub trait InIntervalsMap: Sized {
     type Endpoint;
-    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>;
+    fn map<F>(self, fun: F) -> IntervalsMap<Self,  F>;
 }
 
 impl<I> InIntervalsMap for I
@@ -11,35 +11,33 @@ where
     I::Endpoint: Clone + EndpointToggle,
 {
     type Endpoint = <I as Intervals>::Endpoint;
-    fn map<F>(self, fun: F) -> IntervalsMap<Self, Self::Endpoint, F>
+    fn map<F>(self, fun: F) -> IntervalsMap<Self,  F>
     where
         Self: Sized,
     {
         IntervalsMap {
             it: self,
-            fun,
-            pos: None,
+            fun
         }
     }
 }
 
-pub struct IntervalsMap<It, E, F> {
+pub struct IntervalsMap<It, F> {
     it: It,
     fun: F,
-    pos: Option<LeftT<E>>,
 }
 
-impl<It, E, F, Out> Intervals for IntervalsMap<It, E, F>
+impl<It,  F, Out> Intervals for IntervalsMap<It, F>
 where
-    It: Intervals<Endpoint = E>,
+    It: Intervals,
+    It::Endpoint : Clone,
     F: Fn(&It::Value) -> Out,
-    E: Clone,
     It::Value: Copy,
 {
-    type Endpoint = E;
+    type Endpoint = It::Endpoint;
     type Value = Out;
 
-    fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<E, Out>> {
+    fn head(&mut self, pos: Option<LeftT<Self::Endpoint>>) -> Option<Interval<Self::Endpoint, Out>> {
         let v = self.it.head(pos);
         match v {
             Some(i) => Some(Interval::new_lr(

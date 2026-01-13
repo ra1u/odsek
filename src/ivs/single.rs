@@ -3,12 +3,11 @@ use crate::{Interval, Intervals, LeftT, RightT};
 /////////////////////
 pub struct IntervalsSingle<E, V> {
     v: Interval<E, V>,
-    pos: Option<LeftT<E>>, // todo: remove!!!!
 }
 
 impl<E, V> IntervalsSingle<E, V> {
     pub fn new(v: Interval<E, V>) -> Self {
-        Self { v, pos: None }
+        Self { v }
     }
 }
 

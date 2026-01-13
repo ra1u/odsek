@@ -165,7 +165,7 @@ where
 }
 
 #[cfg(feature = "operators")]
-impl<It, T, V, Ic> BitAnd<Ic> for IntervalsMap<It, T, V>
+impl<It,  V, Ic> BitAnd<Ic> for IntervalsMap<It,  V>
 where
     Self: Intervals,
     Ic: Intervals<Endpoint = <Self as Intervals>::Endpoint>,
