@@ -29,10 +29,6 @@ where
     E: Clone + EndpointToggle,
     LeftT<E>: Ord,
     RightT<E>: Ord,
-    LeftT<E>: PartialOrd<LeftT<E>>,
-    LeftT<E>: PartialOrd<RightT<E>>,
-    RightT<E>: PartialOrd<LeftT<E>>,
-    RightT<E>: PartialOrd<RightT<E>>,
     Ia::Value: Copy,
     Ib::Value: Copy,
 {
@@ -85,7 +81,6 @@ where
             }
             Greater => {
                 let right: RightT<E> = b.right().min(a1.into_right());
-                debug_assert!(b1 <= right);
                 Interval::new_lr(b1, right, (None, Some(b.value())))
             }
             Equal => {
