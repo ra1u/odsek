@@ -1,13 +1,7 @@
 #[cfg(test)]
 mod tests {
-    //use interval::or::*;
-    use core::cmp::Ordering;
-    use core::cmp::PartialEq;
-    use core::cmp::PartialOrd;
 
     use interval::EndpointOC::*;
-    use interval::LeftT::*;
-    use interval::RightT::*;
     use interval::*;
 
     fn ni<T, V>(
@@ -246,98 +240,6 @@ mod tests {
         let i1 = iter_and_gen((&o1, &c2), (&c2, &c2));
         let v1 = vec![ni(&c2, &c2, &tt)];
         assert_eq!(i1, v1);
-    }
-
-    /// merge LeftT and RightT into merged type Either
-    #[derive(Clone, Debug)]
-    enum Either<T> {
-        L(T),
-        R(T),
-    }
-    use Either::*;
-
-    impl<T> PartialEq for Either<EndpointOC<T>>
-    where
-        T: PartialEq + Clone,
-    {
-        fn eq(&self, other: &Self) -> bool {
-            match self {
-                L(a) => match other {
-                    L(b) => Left(a.clone()) == Left(b.clone()),
-                    R(b) => Left(a.clone()) == Right(b.clone()),
-                },
-                R(a) => match other {
-                    L(b) => Right(a.clone()) == Left(b.clone()),
-                    R(b) => Right(a.clone()) == Right(b.clone()),
-                },
-            }
-        }
-    }
-
-    impl<T> PartialOrd for Either<EndpointOC<T>>
-    where
-        T: Ord + Clone,
-    {
-        fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-            match self {
-                L(a) => match other {
-                    L(b) => Left(a.clone()).partial_cmp(&Left(b.clone())),
-                    R(b) => Left(a.clone()).partial_cmp(&Right(b.clone())),
-                },
-                R(a) => match other {
-                    L(b) => Right(a.clone()).partial_cmp(&Left(b.clone())),
-                    R(b) => Right(a.clone()).partial_cmp(&Right(b.clone())),
-                },
-            }
-        }
-    }
-
-    #[test]
-    fn test_enpoint_cmp_and_eq() {
-        fn lc(i: i32) -> Either<EndpointOC<i32>> {
-            L(Closed(i))
-        }
-        fn rc(i: i32) -> Either<EndpointOC<i32>> {
-            R(Closed(i))
-        }
-        fn lo(i: i32) -> Either<EndpointOC<i32>> {
-            L(Open(i))
-        }
-        fn ro(i: i32) -> Either<EndpointOC<i32>> {
-            R(Open(i))
-        }
-
-        // ordered elements
-        // elements of same index are equal (for example lc(1) == rc(1) )
-        let v = vec![
-            vec![ro(1)],
-            vec![lc(1), rc(1)],
-            vec![lo(1)],
-            vec![ro(2)],
-            vec![lc(2), rc(2)],
-            vec![lo(2)],
-        ];
-
-        for (ia, va) in v.clone().iter().enumerate() {
-            for a in va.clone().iter() {
-                for (ib, vb) in v.clone().iter().enumerate() {
-                    for b in vb.clone().iter() {
-                        // test for eq
-                        println!("{:?} {:?}", a, b);
-                        assert_eq!(ia == ib, a == b);
-                        assert_eq!(ia == ib, b == a);
-
-                        // test for neq
-                        assert_eq!(ia != ib, a != b);
-                        assert_eq!(ia != ib, b != a);
-
-                        // test for cmp
-                        assert_eq!(ia.partial_cmp(&ib), a.partial_cmp(b));
-                        assert_eq!(ib.partial_cmp(&ia), b.partial_cmp(a));
-                    }
-                }
-            }
-        }
     }
 
     #[test]

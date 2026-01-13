@@ -1,4 +1,4 @@
-use crate::{EndpointToggle, Interval, Intervals, LeftT, RightT};
+use crate::{EndpointToggle, Interval, Intervals, LeftT};
 
 /////////////////////
 pub struct IntervalsSingle<E, V> {

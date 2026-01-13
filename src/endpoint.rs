@@ -105,74 +105,6 @@ where
     }
 }
 
-// Right Left
-impl<T> PartialEq<LeftT<EndpointOC<T>>> for RightT<EndpointOC<T>>
-where
-    T: PartialEq,
-{
-    fn eq(&self, other: &LeftT<EndpointOC<T>>) -> bool {
-        let Right(ref a) = self;
-        let Left(ref b) = other;
-        match a == b {
-            false => false,
-            true => {
-                // L == R only when both are close
-                a.is_close() && b.is_close()
-            }
-        }
-    }
-}
-
-impl<T> PartialOrd<LeftT<EndpointOC<T>>> for RightT<EndpointOC<T>>
-where
-    T: Ord,
-{
-    fn partial_cmp(&self, other: &LeftT<EndpointOC<T>>) -> Option<Ordering> {
-        let Right(ref a) = self;
-        let Left(ref b) = other;
-        use EndpointOC::*;
-        use Ordering::*;
-        match a.unwrap_ref().cmp(b.unwrap_ref()) {
-            Less => Some(Less),
-            Greater => Some(Greater),
-            Equal => match a {
-                Open(_) => match b {
-                    Open(_) => Some(Less),
-                    Closed(_) => Some(Less),
-                },
-                Closed(_) => match b {
-                    Open(_) => Some(Less),
-                    Closed(_) => Some(Equal),
-                },
-            },
-        }
-    }
-}
-
-// Left Right
-impl<T> PartialEq<RightT<EndpointOC<T>>> for LeftT<EndpointOC<T>>
-where
-    T: PartialEq,
-{
-    fn eq(&self, other: &RightT<EndpointOC<T>>) -> bool {
-        other.eq(self)
-    }
-}
-
-impl<T> PartialOrd<RightT<EndpointOC<T>>> for LeftT<EndpointOC<T>>
-where
-    T: Ord,
-{
-    fn partial_cmp(&self, other: &RightT<EndpointOC<T>>) -> Option<Ordering> {
-        use Ordering::*;
-        other.partial_cmp(self).map(|c| match c {
-            Less => Greater,
-            Equal => Equal,
-            Greater => Less,
-        })
-    }
-}
-
 impl<T> Eq for LeftT<EndpointOC<T>> where T: Eq {}
 impl<T> Eq for RightT<EndpointOC<T>> where T: Eq {}
 
@@ -204,13 +136,6 @@ impl<E> EndpointOC<E> {
 
     pub fn is_close(&self) -> bool {
         !self.is_open()
-    }
-
-    fn unwrap_ref(&self) -> &E {
-        match self {
-            EndpointOC::Open(a) => a,
-            EndpointOC::Closed(a) => a,
-        }
     }
 
     pub fn toggle(self) -> Self {
@@ -270,16 +195,16 @@ mod tests {
         let right = RightT::<EndpointOC<i32>>::Right;
         //Closed, Closed
         cmp_m!(left, Closed, left, Closed, Ordering::Equal);
-        cmp_m!(left, Closed, right, Closed, Ordering::Equal);
+        //cmp_m!(left, Closed, right, Closed, Ordering::Equal);
         cmp_m!(right, Closed, right, Closed, Ordering::Equal);
         // Closed, Open
         cmp_m!(left, Closed, left, Open, Ordering::Less);
-        cmp_m!(right, Open, left, Closed, Ordering::Less);
-        cmp_m!(right, Closed, left, Open, Ordering::Less);
+        //cmp_m!(right, Open, left, Closed, Ordering::Less);
+        //cmp_m!(right, Closed, left, Open, Ordering::Less);
         cmp_m!(right, Open, right, Closed, Ordering::Less);
         // Open, Open
         cmp_m!(left, Open, left, Open, Ordering::Equal);
-        cmp_m!(right, Open, left, Open, Ordering::Less);
+        //cmp_m!(right, Open, left, Open, Ordering::Less);
         cmp_m!(right, Open, right, Open, Ordering::Equal);
     }
 }
