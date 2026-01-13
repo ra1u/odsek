@@ -1,4 +1,4 @@
-use crate::{Interval, Intervals, LeftT, RightT};
+use crate::{EndpointToggle, Interval, Intervals, LeftT, RightT};
 
 /////////////////////
 pub struct IntervalsSingle<E, V> {
@@ -13,10 +13,8 @@ impl<E, V> IntervalsSingle<E, V> {
 
 impl<E, V> Intervals for IntervalsSingle<E, V>
 where
-    E: Clone,
+    E: Clone + EndpointToggle,
     LeftT<E>: Ord,
-    LeftT<E>: PartialOrd<LeftT<E>>,
-    LeftT<E>: PartialOrd<RightT<E>>,
     V: Copy,
 {
     type Endpoint = E;
@@ -28,7 +26,7 @@ where
     ) -> Option<Interval<Self::Endpoint, Self::Value>> {
         match pos {
             Some(p) => {
-                if p <= self.v.right() {
+                if p < self.v.right().into_left() {
                     let r = Interval::new_lr(
                         self.v.left().max(p),
                         self.v.right(),
