@@ -7,6 +7,11 @@ pub trait EndpointToggle {
     fn toggle(self) -> Self;
 }
 
+pub trait EndpointMap {
+    type EndpointValue;
+    fn map_endpoint(self, f: impl Fn(Self::EndpointValue) -> Self::EndpointValue) -> Self;
+}
+
 /// Interval is a range between two endpoints and a value
 #[derive(Debug, Clone, PartialEq)]
 pub struct Interval<E, V> {
@@ -123,5 +128,25 @@ impl<E> RightT<E> {
     pub fn value(self) -> E {
         let Right(x) = self;
         x
+    }
+}
+
+impl<E> EndpointMap for LeftT<E>
+where
+    E: EndpointMap,
+{
+    type EndpointValue = E::EndpointValue;
+    fn map_endpoint(self, f: impl Fn(E::EndpointValue) -> E::EndpointValue) -> Self {
+        Left(self.value().map_endpoint(f))
+    }
+}
+
+impl<E> EndpointMap for RightT<E>
+where
+    E: EndpointMap,
+{
+    type EndpointValue = E::EndpointValue;
+    fn map_endpoint(self, f: impl Fn(E::EndpointValue) -> E::EndpointValue) -> Self {
+        Right(self.value().map_endpoint(f))
     }
 }

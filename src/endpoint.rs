@@ -22,6 +22,16 @@ impl<T> EndpointToggle for EndpointOC<T> {
     }
 }
 
+impl<E> EndpointMap for EndpointOC<E> {
+    type EndpointValue = E;
+    fn map_endpoint(self, f: impl Fn(Self::EndpointValue) -> Self::EndpointValue) -> Self {
+        match self {
+            EndpointOC::Open(a) => EndpointOC::Open(f(a)),
+            EndpointOC::Closed(a) => EndpointOC::Closed(f(a)),
+        }
+    }
+}
+
 impl<T> EndpointOC<T> {
     pub fn open(&self) -> Option<T>
     where
