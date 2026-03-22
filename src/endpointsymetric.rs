@@ -32,12 +32,9 @@ impl<T> EndpointSymetric<T> {
     }
 }
 
-/// Convenience constructor for EndpointSymetric
-#[allow(non_snake_case)]
-pub fn Ep<T>(value: T) -> EndpointSymetric<T> {
+pub fn endpoint_sym<T>(value: T) -> EndpointSymetric<T> {
     EndpointSymetric(value)
 }
-
 // Left Left
 impl<T> PartialOrd<LeftT<EndpointSymetric<T>>> for LeftT<EndpointSymetric<T>>
 where

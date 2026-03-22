@@ -1,5 +1,5 @@
 use interval::EndpointOC::*;
-use interval::Ep;
+use interval::endpoint_sym;
 use interval::*;
 
 fn xsize<T>(_: &T) -> usize {
@@ -10,7 +10,7 @@ pub fn main_6() {
     let ia = Interval::new(Closed(1), Closed(5), ());
     println!("{:?} {}", ia, xsize(&ia));
 
-    let ix = Interval::new(Ep(1), Ep(5), ());
+    let ix = Interval::new(endpoint_sym(1), endpoint_sym(5), ());
     println!("{:?} {}", ix, xsize(&ix));
 
     let ia = Interval::new(Closed(1), Closed(5), ());

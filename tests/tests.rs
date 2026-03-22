@@ -2,7 +2,7 @@
 mod tests {
 
     use interval::EndpointOC::*;
-    use interval::Ep;
+    use interval::endpoint_sym;
     use interval::EndpointSymetric;
     use interval::*;
 
@@ -292,7 +292,7 @@ mod tests {
     // --- EndpointSymetric tests ---
 
     fn ep(v: i32) -> EndpointSymetric<i32> {
-        Ep(v)
+        endpoint_sym(v)
     }
 
     fn ni_s<T, V>(
@@ -415,7 +415,7 @@ mod tests {
     #[test]
     fn test_and_vec_symetric() {
         fn s<T>(a: i32, b: i32, v: T) -> Interval<EndpointSymetric<i32>, T> {
-            Interval::new(Ep(a), Ep(b), v)
+            Interval::new(ep(a), ep(b), v)
         }
 
         // all intervals are [a, b) style
