@@ -2,6 +2,8 @@
 mod tests {
 
     use interval::EndpointOC::*;
+    use interval::Ep;
+    use interval::EndpointSymetric;
     use interval::*;
 
     fn ni<T, V>(
@@ -283,6 +285,160 @@ mod tests {
                 co(4, 6, ("A2", "B1")),
                 co(6, 7, ("A2", "B2")),
                 oc(9, 11, ("A3", "B2")),
+            )
+        );
+    }
+
+    // --- EndpointSymetric tests ---
+
+    fn ep(v: i32) -> EndpointSymetric<i32> {
+        Ep(v)
+    }
+
+    fn ni_s<T, V>(
+        left: &EndpointSymetric<T>,
+        right: &EndpointSymetric<T>,
+        value: &V,
+    ) -> Interval<EndpointSymetric<T>, V>
+    where
+        T: Clone,
+        V: Clone,
+    {
+        Interval::new(left.clone(), right.clone(), value.clone())
+    }
+
+    fn iter_or_gen_s(
+        ia: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
+        ib: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
+    ) -> Vec<Interval<EndpointSymetric<i32>, (bool, bool)>> {
+        let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
+        let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
+        let ai = IntervalsSingle::new(ai);
+        let bi = IntervalsSingle::new(bi);
+        (ai | bi).map(merge).into_iter().collect()
+    }
+
+    fn iter_and_gen_s(
+        ia: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
+        ib: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
+    ) -> Vec<Interval<EndpointSymetric<i32>, ((), ())>> {
+        let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
+        let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
+        let ai = IntervalsSingle::new(ai);
+        let bi = IntervalsSingle::new(bi);
+        (ai & bi).into_iter().collect()
+    }
+
+    #[test]
+    fn or_test_symetric() {
+        let p1 = ep(1);
+        let p2 = ep(2);
+        let p3 = ep(3);
+        let p4 = ep(4);
+
+        let tf = (true, false);
+        let ft = (false, true);
+        let tt = (true, true);
+
+        // [1,2) [3,4) — non-overlapping
+        let i1 = iter_or_gen_s((&p1, &p2), (&p3, &p4));
+        let v1 = vec![ni_s(&p1, &p2, &tf), ni_s(&p3, &p4, &ft)];
+        assert_eq!(i1, v1);
+
+        let i1 = iter_or_gen_s((&p3, &p4), (&p1, &p2));
+        let v1 = vec![ni_s(&p1, &p2, &ft), ni_s(&p3, &p4, &tf)];
+        assert_eq!(i1, v1);
+
+        // [1,3) [2,4) — overlapping
+        // toggle is identity for EndpointSymetric, so toggle_ref returns same value
+        let i1 = iter_or_gen_s((&p1, &p3), (&p2, &p4));
+        let v1 = vec![
+            ni_s(&p1, &p2, &tf),
+            ni_s(&p2, &p3, &tt),
+            ni_s(&p3, &p4, &ft),
+        ];
+        assert_eq!(i1, v1);
+
+        let i1 = iter_or_gen_s((&p2, &p4), (&p1, &p3));
+        let v1 = vec![
+            ni_s(&p1, &p2, &ft),
+            ni_s(&p2, &p3, &tt),
+            ni_s(&p3, &p4, &tf),
+        ];
+        assert_eq!(i1, v1);
+    }
+
+    #[test]
+    fn and_test_symetric() {
+        let p1 = ep(1);
+        let p2 = ep(2);
+        let p3 = ep(3);
+        let p4 = ep(4);
+
+        let tt = ((), ());
+
+        // [1,2) [3,4) — non-overlapping
+        let i1 = iter_and_gen_s((&p1, &p2), (&p3, &p4));
+        assert_eq!(i1, vec![]);
+
+        let i1 = iter_and_gen_s((&p3, &p4), (&p1, &p2));
+        assert_eq!(i1, vec![]);
+
+        // [1,3) [2,4) — overlapping → [2,3)
+        let i1 = iter_and_gen_s((&p1, &p3), (&p2, &p4));
+        let v1 = vec![ni_s(&p2, &p3, &tt)];
+        assert_eq!(i1, v1);
+
+        let i1 = iter_and_gen_s((&p2, &p4), (&p1, &p3));
+        let v1 = vec![ni_s(&p2, &p3, &tt)];
+        assert_eq!(i1, v1);
+    }
+
+    #[test]
+    fn and_nearly_equal_symetric() {
+        let p1 = ep(1);
+        let p2 = ep(2);
+
+        let tt = ((), ());
+
+        // [1,2) & [1,2) = [1,2)
+        let i1 = iter_and_gen_s((&p1, &p2), (&p1, &p2));
+        let v1 = vec![ni_s(&p1, &p2, &tt)];
+        assert_eq!(i1, v1);
+
+        // [1,2) & [2,3) = empty (right is open at 2, left is closed at 2 — but symmetric so no overlap at point)
+        let p3 = ep(3);
+        let i1 = iter_and_gen_s((&p1, &p2), (&p2, &p3));
+        assert_eq!(i1, vec![]);
+    }
+
+    #[test]
+    fn test_and_vec_symetric() {
+        fn s<T>(a: i32, b: i32, v: T) -> Interval<EndpointSymetric<i32>, T> {
+            Interval::new(Ep(a), Ep(b), v)
+        }
+
+        // all intervals are [a, b) style
+        let va = vec![s(1, 3, "A1"), s(4, 7, "A2"), s(9, 11, "A3")];
+        let vb = vec![s(2, 6, "B1"), s(6, 12, "B2"), s(12, 14, "B3")];
+
+        let ia = IntervalsFromArray::new(va.as_slice());
+        let ib = IntervalsFromArray::new(vb.as_slice());
+
+        let ic = ia & ib;
+        let vc = ic.into_iter().collect::<Vec<_>>();
+
+        // [1,3) & [2,6) = [2,3)
+        // [4,7) & [2,6) = [4,6)
+        // [4,7) & [6,12) = [6,7)
+        // [9,11) & [6,12) = [9,11)
+        assert_eq!(
+            vc,
+            vec!(
+                s(2, 3, ("A1", "B1")),
+                s(4, 6, ("A2", "B1")),
+                s(6, 7, ("A2", "B2")),
+                s(9, 11, ("A3", "B2")),
             )
         );
     }
