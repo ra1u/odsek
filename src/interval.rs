@@ -1,7 +1,4 @@
-#[derive(Debug, Clone, PartialEq)]
-pub enum EndpointSymetric<T> {
-    Ep(T),
-}
+
 
 pub trait EndpointToggle {
     fn toggle(self) -> Self;

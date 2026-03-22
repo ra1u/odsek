@@ -40,6 +40,9 @@
 mod interval;
 pub use self::interval::*;
 
+mod endpointoc;
+mod endpointsymetric;
+
 mod endpoint;
 pub use self::endpoint::*;
 

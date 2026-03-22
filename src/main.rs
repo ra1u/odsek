@@ -1,5 +1,5 @@
 use interval::EndpointOC::*;
-use interval::EndpointSymetric::*;
+use interval::Ep;
 use interval::*;
 
 fn xsize<T>(_: &T) -> usize {
