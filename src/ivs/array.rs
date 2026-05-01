@@ -1,10 +1,20 @@
 use crate::{interval::*, Intervals};
 
+/// An [`Intervals`] stream backed by a borrowed slice of pre-sorted
+/// [`Interval`]s.
+///
+/// `head(pos)` does a binary search on the slice, so random-access queries
+/// are `O(log n)`. The caller is responsible for ensuring the slice is
+/// already sorted by left endpoint and that intervals do not overlap.
 pub struct IntervalsFromArray<'a, E, V> {
     array: &'a [Interval<E, V>],
 }
 
 impl<'a, E, V> IntervalsFromArray<'a, E, V> {
+    /// Wrap a borrowed slice of intervals.
+    ///
+    /// The slice must already be sorted by left endpoint and contain no
+    /// overlapping intervals.
     pub fn new(array: &'a [Interval<E, V>]) -> Self {
         Self { array }
     }

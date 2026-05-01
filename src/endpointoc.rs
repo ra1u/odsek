@@ -3,13 +3,16 @@ use crate::interval::RightT::*;
 use crate::interval::*;
 use core::cmp::Ordering;
 
-/// Endpoint can be either [Open](enum.Endpoint.html#variant.Open)
-/// or [Closed](enum.Endpoint.html#variant.Closed)
+/// An endpoint that is explicitly tagged as either `Open` (exclusive) or `Closed` (inclusive).
+///
+/// Use this when you need full control over open/closed boundaries on either
+/// side of an interval. For ranges that are always `[a, b)` (closed-left,
+/// open-right), prefer the lighter [`EndpointSymetric`](crate::EndpointSymetric).
 #[derive(Debug, Clone, PartialEq)]
 pub enum EndpointOC<T> {
-    /// Open endpoint does not contain point
+    /// Open endpoint — the boundary value is *not* part of the interval.
     Open(T),
-    /// Closed endpoint contains point
+    /// Closed endpoint — the boundary value *is* part of the interval.
     Closed(T),
 }
 
@@ -44,6 +47,7 @@ impl<T, U> EndpointMapInto<U> for EndpointOC<T> {
 }
 
 impl<T> EndpointOC<T> {
+    /// If this is an `Open` endpoint, return a clone of the underlying value.
     pub fn open(&self) -> Option<T>
     where
         T: Clone,
@@ -53,6 +57,7 @@ impl<T> EndpointOC<T> {
             EndpointOC::Closed(_) => None,
         }
     }
+    /// If this is a `Closed` endpoint, return a clone of the underlying value.
     pub fn closed(&self) -> Option<T>
     where
         T: Clone,
@@ -148,6 +153,7 @@ where
 }
 
 impl<E> EndpointOC<E> {
+    /// Returns `true` if this endpoint is `Open`.
     pub fn is_open(&self) -> bool {
         match self {
             EndpointOC::Open(_) => true,
@@ -155,10 +161,14 @@ impl<E> EndpointOC<E> {
         }
     }
 
+    /// Returns `true` if this endpoint is `Closed`.
     pub fn is_close(&self) -> bool {
         !self.is_open()
     }
 
+    /// Swap `Open` ↔ `Closed`, preserving the underlying value.
+    ///
+    /// Equivalent to [`EndpointToggle::toggle`].
     pub fn toggle(self) -> Self {
         match self {
             EndpointOC::Open(a) => EndpointOC::Closed(a),
@@ -166,6 +176,8 @@ impl<E> EndpointOC<E> {
         }
     }
 
+    /// Like [`toggle`](Self::toggle), but works through a borrow by cloning
+    /// the underlying value.
     pub fn toggle_ref(&self) -> Self
     where
         E: Clone,

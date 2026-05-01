@@ -3,9 +3,15 @@ use crate::interval::RightT::*;
 use crate::interval::*;
 use core::cmp::Ordering;
 
-/// Endpoint that contains only a value, without an Open/Close tag.
-/// When used as a left endpoint it is Closed, when used as a right endpoint it is Open.
-/// This is isomorphic to EndpointOC where left and right always have different open/close tags.
+/// An endpoint without an explicit open/closed tag.
+///
+/// On the left side of an interval it acts as **closed**, on the right side
+/// as **open** — i.e. every interval is `[a, b)`. This is the lightweight
+/// counterpart to [`EndpointOC`](crate::EndpointOC) for use cases that don't
+/// need mixed open/closed flavors.
+///
+/// Construct with the tuple-struct form `EndpointSymetric(value)` or the
+/// helper [`endpoint_sym`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct EndpointSymetric<T>(pub T);
 
@@ -31,15 +37,18 @@ impl<T, U> EndpointMapInto<U> for EndpointSymetric<T> {
 }
 
 impl<T> EndpointSymetric<T> {
+    /// Borrow the underlying value.
     pub fn value(&self) -> &T {
         &self.0
     }
 
+    /// Consume the endpoint and return the underlying value.
     pub fn into_value(self) -> T {
         self.0
     }
 }
 
+/// Convenience constructor for [`EndpointSymetric`].
 pub fn endpoint_sym<T>(value: T) -> EndpointSymetric<T> {
     EndpointSymetric(value)
 }

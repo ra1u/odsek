@@ -1,11 +1,15 @@
 use crate::{EndpointToggle, Interval, Intervals, LeftT};
 
-/////////////////////
+/// An [`Intervals`] stream containing a single [`Interval`].
+///
+/// This is the simplest way to lift an `Interval` into the `Intervals` trait
+/// so it can participate in composition (`&`, `|`, etc.).
 pub struct IntervalsSingle<E, V> {
     v: Interval<E, V>,
 }
 
 impl<E, V> IntervalsSingle<E, V> {
+    /// Wrap a single [`Interval`].
     pub fn new(v: Interval<E, V>) -> Self {
         Self { v }
     }

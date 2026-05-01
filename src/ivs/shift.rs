@@ -3,9 +3,18 @@ use core::ops::Sub;
 
 use crate::ivs::endpoint_map::IntervalsEndpointMap;
 
+/// Translate an [`Intervals`](crate::Intervals) stream by a constant offset.
+///
+/// `IntervalShift::new(intervals, offset)` returns a stream where every
+/// endpoint has had `offset` added to it; queries are translated back through
+/// subtraction. Internally this is just a specialization of
+/// [`IntervalsEndpointMap`] with `+offset` / `-offset` as the forward / inverse.
 pub struct IntervalShift;
 
 impl IntervalShift {
+    /// Build an offset-translated stream.
+    ///
+    /// `Ev` is the underlying endpoint value type and must support `+` and `-`.
     pub fn new<Is, Ev>(
         intervals: Is,
         offset: Ev,

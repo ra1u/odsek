@@ -9,50 +9,40 @@ use crate::IntervalsMap;
 use crate::IntervalsSingle;
 use core::ops::BitAnd;
 
-/// Intervals returned when appliyng & opetaror on two Intervals
+/// Intersection of two [`Intervals`] streams.
 ///
-/// Lets say that 1st Intervals a is `Intervals<Position = T, Value = A>`
-/// and 2nd Intervals b is `Intervals<Position = T, Value = B>`
-/// Applying a & b reults in `Intervals<Position = T, Value = (A,B)>`
+/// If the inputs are `Intervals<Endpoint = E, Value = A>` and
+/// `Intervals<Endpoint = E, Value = B>`, the result is
+/// `Intervals<Endpoint = E, Value = (A, B)>` — each output interval covers
+/// the overlap and carries the pair of values from the two contributing
+/// inputs.
+///
+/// Usually constructed via the [`and`] free function or the `&` operator
+/// (with the `operators` feature). Use [`and_cached`] when the inputs are
+/// expensive to query and may be hit multiple times.
+///
 /// ```
 /// use interval::*;
 ///
-/// // create closed interval [a,b] conating value s
-/// fn cc<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+/// // [a, b] tagged v
+/// fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
 ///   Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
 /// }
-/// // create open interval (a,b) conating value s
-/// fn oo<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+/// // (a, b) tagged v
+/// fn oo<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
 ///   Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
 /// }
-/// // create half-open interval [a,b) conating value s
-/// fn co<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
-///   Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
-/// }
-/// // create half-open interval (a,b] conating value s
-/// fn oc<T>(a: i32,b: i32,v: T) -> Interval<EndpointOC<i32>,T> {
+/// // (a, b] tagged v
+/// fn oc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {
 ///   Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
 /// }
 ///
-/// // create 2 vectors of intervals
-/// let va = vec! [cc(1,3,"A1"),oc(5,6,"A2")];
-/// let vb = vec![oo(2,6,"B1"),co(6,8,"B2")];
+/// let ia = IntervalsSingle::new(cc(1, 3, "A"));
+/// let ib = IntervalsSingle::new(oo(2, 4, "B"));
 ///
-/// /*
-/// // convert vectors into intervals
-/// let ia = IntervalsFromIterator::new(va.into_iter());
-/// let ib = IntervalsFromIterator::new(vb.into_iter());
-///
-/// // compose two intervals applying union operation
-/// let ic = ia & ib;
-/// // convert into vector of intervals
-/// let vc = ic.into_iter().collect::<Vec<_>>();
-///
-/// assert_eq!(vc, vec!(
-///   oc(2,3,("A1","B1")),
-///   oo(5,6,("A2","B1")),
-///   cc(6,6,("A2","B2")),
-/// )); */
+/// // (2, 3] tagged ("A", "B")
+/// let result: Vec<_> = (ia & ib).into_iter().collect();
+/// assert_eq!(result, vec![oc(2, 3, ("A", "B"))]);
 /// ```
 pub struct IntervalsAnd<Ia, Ib> {
     i_a: Ia,
@@ -60,6 +50,7 @@ pub struct IntervalsAnd<Ia, Ib> {
 }
 
 impl<Ia, Ib> IntervalsAnd<Ia, Ib> {
+    /// Build an intersection stream from two inputs that share the same `Endpoint`.
     pub fn new(i_a: Ia, i_b: Ib) -> Self {
         Self { i_a, i_b }
     }
@@ -108,13 +99,20 @@ where
     }
 }
 
-/// Compose two [Intervals](./trait.Intervals.html) into IntervalsAnd .
-/// both Intervals should have same [Position](./trait.Intervals.html#associatedtype.Position) type.
+/// Compose two [`Intervals`] into their intersection.
+///
+/// Both inputs must share the same `Endpoint` type. Equivalent to `a & b`
+/// when the `operators` feature is enabled.
 pub fn and<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsAnd<Ia, Ib>> {
     let iand = IntervalsAnd::new(a, b);
     IntervalsWrap::new(iand)
 }
 
+/// Like [`and`], but wraps the result in an [`IntervalsCache`].
+///
+/// Use when the resulting stream will be queried multiple times at the same
+/// or adjacent positions — for example, when the result feeds into another
+/// `&` / `|` composition that will pull from it more than once per output.
 pub fn and_cached<Ia, Ib>(a: Ia, b: Ib) -> IntervalsCache<IntervalsAnd<Ia, Ib>>
 where
     IntervalsAnd<Ia, Ib>: Intervals,

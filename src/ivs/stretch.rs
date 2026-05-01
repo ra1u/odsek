@@ -3,9 +3,19 @@ use core::ops::Mul;
 
 use crate::ivs::endpoint_map::IntervalsEndpointMap;
 
+/// Scale an [`Intervals`](crate::Intervals) stream by a constant multiplicative factor.
+///
+/// `IntervalStretch::new(intervals, factor)` returns a stream where every
+/// endpoint has been multiplied by `factor`; queries are translated back
+/// through division. `factor` must be non-zero (zero would collapse every
+/// interval to a point and make the inverse division undefined).
 pub struct IntervalStretch;
 
 impl IntervalStretch {
+    /// Build a scaled stream.
+    ///
+    /// `Ev` is the underlying endpoint value type and must support `*` and `/`.
+    /// `factor` must be non-zero.
     pub fn new<Is, Ev>(
         intervals: Is,
         factor: Ev,

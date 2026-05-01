@@ -3,11 +3,18 @@ use core::marker::PhantomData;
 use crate::interval::*;
 use crate::intervals::*;
 
+/// An [`Intervals`] stream produced by transforming the endpoint values of an
+/// inner stream through a forward / inverse function pair.
+///
+/// `forward` is applied to endpoints when emitting; `inverse` is applied to
+/// query positions before forwarding them to the inner stream's
+/// [`head`](Intervals::head). This is the building block underpinning
+/// [`IntervalShift`](crate::IntervalShift) and [`IntervalStretch`](crate::IntervalStretch).
 pub struct IntervalsEndpointMap<It, F, G, Tin, Tout> {
     it: It,
     forward: F,
     inverse: G,
-    _phantom: PhantomData<(Tin,Tout)>,
+    _phantom: PhantomData<(Tin, Tout)>,
 }
 
 impl<It, F, G, Tin, Tout> IntervalsEndpointMap<It, F, G, Tin, Tout>
@@ -15,6 +22,8 @@ where
     F: Fn(Tin) -> Tout,
     G: Fn(Tout) -> Tin,
 {
+    /// Build an endpoint-mapped stream.
+    ///
     /// `forward` and `inverse` must be strictly monotonically increasing
     /// and mutually inverse on the relevant domain. Violating this produces
     /// a nonsensical interval stream.
@@ -57,7 +66,16 @@ where
     }
 }
 
+/// Adapter trait providing the `.map_endpoints(forward, inverse)` builder
+/// method on any [`Intervals`].
+///
+/// Blanket-implemented for every `Intervals`, so callers get a fluent API
+/// for endpoint-value transforms.
 pub trait InIntervalsMapEndpoints: Sized {
+    /// Transform endpoint values through the `forward` / `inverse` pair.
+    ///
+    /// The two functions must be strictly monotonically increasing and
+    /// mutually inverse — see [`IntervalsEndpointMap::new`].
     fn map_endpoints<F, G, Tin, Tout>(
         self,
         forward: F,

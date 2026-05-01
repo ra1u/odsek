@@ -11,13 +11,24 @@ use crate::IntervalsMap;
 use crate::IntervalsSingle;
 use core::ops::BitOr;
 
-//#[derive(Sized)]
+/// Union of two [`Intervals`] streams.
+///
+/// If the inputs are `Intervals<Endpoint = E, Value = A>` and
+/// `Intervals<Endpoint = E, Value = B>`, the result is
+/// `Intervals<Endpoint = E, Value = (Option<A>, Option<B>)>` — each output
+/// interval covers a region present in at least one input, and the value
+/// tuple records which input(s) contributed.
+///
+/// Usually constructed via the [`or`] free function or the `|` operator
+/// (with the `operators` feature). Use [`or_cached`] when the inputs may be
+/// queried multiple times per output.
 pub struct IntervalsOr<Ia, Ib> {
     i_a: Ia,
     i_b: Ib,
 }
 
 impl<Ia, Ib> IntervalsOr<Ia, Ib> {
+    /// Build a union stream from two inputs that share the same `Endpoint`.
     pub fn new(i_a: Ia, i_b: Ib) -> Self {
         Self { i_a, i_b }
     }
@@ -93,11 +104,19 @@ where
     }
 }
 
+/// Compose two [`Intervals`] into their union.
+///
+/// Both inputs must share the same `Endpoint` type. Equivalent to `a | b`
+/// when the `operators` feature is enabled.
 pub fn or<Ia, Ib>(a: Ia, b: Ib) -> IntervalsWrap<IntervalsOr<Ia, Ib>> {
     let ior = IntervalsOr::new(a, b);
     IntervalsWrap::new(ior)
 }
 
+/// Like [`or`], but wraps the result in an [`IntervalsCache`].
+///
+/// Use when the resulting stream will be queried multiple times at the same
+/// or adjacent positions.
 pub fn or_cached<Ia, Ib>(a: Ia, b: Ib) -> IntervalsCache<IntervalsOr<Ia, Ib>>
 where
     IntervalsOr<Ia, Ib>: Intervals,

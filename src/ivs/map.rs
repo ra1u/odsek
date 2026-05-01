@@ -1,7 +1,13 @@
 use crate::{EndpointToggle, Interval, Intervals, LeftT};
 
+/// Adapter trait providing the `.map(fun)` builder method on any [`Intervals`].
+///
+/// Blanket-implemented for every `Intervals` whose endpoint is `Clone +
+/// EndpointToggle`, so calling `.map(...)` on a stream just works.
 pub trait InIntervalsMap: Sized {
+    /// The endpoint type of the underlying stream.
     type Endpoint;
+    /// Transform each interval's value with `fun`, leaving endpoints unchanged.
     fn map<F>(self, fun: F) -> IntervalsMap<Self, F>;
 }
 
@@ -19,6 +25,10 @@ where
     }
 }
 
+/// An [`Intervals`] stream whose values are produced by applying a function
+/// to the values of an inner stream.
+///
+/// Construct via [`InIntervalsMap::map`].
 pub struct IntervalsMap<It, F> {
     it: It,
     fun: F,
