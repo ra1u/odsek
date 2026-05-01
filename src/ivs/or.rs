@@ -5,10 +5,14 @@ use crate::intervals::*;
 use crate::IntervalsCache;
 
 #[cfg(feature = "operators")]
-use crate::IntervalsFromArray;
 use crate::IntervalsEndpointMap;
+#[cfg(feature = "operators")]
+use crate::IntervalsFromArray;
+#[cfg(feature = "operators")]
 use crate::IntervalsMap;
+#[cfg(feature = "operators")]
 use crate::IntervalsSingle;
+#[cfg(feature = "operators")]
 use core::ops::BitOr;
 
 /// Union of two [`Intervals`] streams.

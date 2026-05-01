@@ -1,4 +1,4 @@
-//! Union two interval sets with the `|` operator.
+//! Union two interval sets.
 //!
 //! Each output interval carries `(Option<A>, Option<B>)`, so callers can tell
 //! which input(s) covered each region.
@@ -17,7 +17,7 @@ fn main() {
     let isb = IntervalsSingle::new(ib);
 
     // Union: [1,2] -> (Some("A"), None), (2,3] -> (Some("A"), Some("B")), (3,4) -> (None, Some("B"))
-    for iv in (isa | isb).into_iter() {
+    for iv in or(isa, isb).into_iter() {
         println!("{:?}", iv);
     }
 }

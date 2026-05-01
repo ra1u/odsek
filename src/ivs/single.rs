@@ -31,11 +31,7 @@ where
         match pos {
             Some(p) => {
                 if p < self.v.right().into_left() {
-                    let r = Interval::new_lr(
-                        self.v.left().max(p),
-                        self.v.right(),
-                        self.v.value().clone(),
-                    );
+                    let r = Interval::new_lr(self.v.left().max(p), self.v.right(), self.v.value());
                     Some(r)
                 } else {
                     None

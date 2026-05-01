@@ -7,7 +7,7 @@ use core::cmp::Ordering;
 ///
 /// Use this when you need full control over open/closed boundaries on either
 /// side of an interval. For ranges that are always `[a, b)` (closed-left,
-/// open-right), prefer the lighter [`EndpointSymetric`](crate::EndpointSymetric).
+/// open-right), prefer the lighter [`EndpointSymmetric`](crate::EndpointSymmetric).
 #[derive(Debug, Clone, PartialEq)]
 pub enum EndpointOC<T> {
     /// Open endpoint — the boundary value is *not* part of the interval.
@@ -75,59 +75,16 @@ where
     T: Ord,
 {
     fn partial_cmp(&self, other: &LeftT<EndpointOC<T>>) -> Option<Ordering> {
-        let Left(ref a) = self;
-        let Left(ref b) = other;
-        use EndpointOC::*;
-        use Ordering::*;
-        match a {
-            Open(x) => match b {
-                Open(y) => Some(x.cmp(y)),
-                Closed(y) => match x.cmp(y) {
-                    Less => Some(Less),
-                    Equal => Some(Greater),
-                    Greater => Some(Greater),
-                },
-            },
-            Closed(x) => match b {
-                Open(y) => match x.cmp(y) {
-                    Less => Some(Less),
-                    Equal => Some(Less),
-                    Greater => Some(Greater),
-                },
-                Closed(y) => Some(x.cmp(y)),
-            },
-        }
+        Some(self.cmp(other))
     }
 }
 
-// Right Right
 impl<T> PartialOrd<RightT<EndpointOC<T>>> for RightT<EndpointOC<T>>
 where
     T: Ord,
 {
     fn partial_cmp(&self, other: &RightT<EndpointOC<T>>) -> Option<Ordering> {
-        let Right(ref a) = self;
-        let Right(ref b) = other;
-        use EndpointOC::*;
-        use Ordering::*;
-        match a {
-            Open(x) => match b {
-                Open(y) => Some(x.cmp(y)),
-                Closed(y) => match x.cmp(y) {
-                    Less => Some(Less),
-                    Equal => Some(Less),
-                    Greater => Some(Greater),
-                },
-            },
-            Closed(x) => match b {
-                Open(y) => match x.cmp(y) {
-                    Less => Some(Less),
-                    Equal => Some(Greater),
-                    Greater => Some(Greater),
-                },
-                Closed(y) => Some(x.cmp(y)),
-            },
-        }
+        Some(self.cmp(other))
     }
 }
 
@@ -139,7 +96,28 @@ where
     T: Ord,
 {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.partial_cmp(other).unwrap()
+        let Left(ref a) = self;
+        let Left(ref b) = other;
+        use EndpointOC::*;
+        use Ordering::*;
+        match a {
+            Open(x) => match b {
+                Open(y) => x.cmp(y),
+                Closed(y) => match x.cmp(y) {
+                    Less => Less,
+                    Equal => Greater,
+                    Greater => Greater,
+                },
+            },
+            Closed(x) => match b {
+                Open(y) => match x.cmp(y) {
+                    Less => Less,
+                    Equal => Less,
+                    Greater => Greater,
+                },
+                Closed(y) => x.cmp(y),
+            },
+        }
     }
 }
 
@@ -148,7 +126,28 @@ where
     T: Ord,
 {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.partial_cmp(other).unwrap()
+        let Right(ref a) = self;
+        let Right(ref b) = other;
+        use EndpointOC::*;
+        use Ordering::*;
+        match a {
+            Open(x) => match b {
+                Open(y) => x.cmp(y),
+                Closed(y) => match x.cmp(y) {
+                    Less => Less,
+                    Equal => Less,
+                    Greater => Greater,
+                },
+            },
+            Closed(x) => match b {
+                Open(y) => match x.cmp(y) {
+                    Less => Less,
+                    Equal => Greater,
+                    Greater => Greater,
+                },
+                Closed(y) => x.cmp(y),
+            },
+        }
     }
 }
 

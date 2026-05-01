@@ -15,6 +15,7 @@ impl IntervalShift {
     /// Build an offset-translated stream.
     ///
     /// `Ev` is the underlying endpoint value type and must support `+` and `-`.
+    #[allow(clippy::new_ret_no_self)]
     pub fn new<Is, Ev>(
         intervals: Is,
         offset: Ev,
@@ -48,17 +49,14 @@ mod tests {
 
         let a = ism.head(None);
         let expected = Interval::new(EndpointOC::Closed(6), EndpointOC::Open(9), ());
-        println!("{:?}", a);
         assert!(a == Some(expected));
 
         let a = ism.head(Some(crate::LeftT::Left(EndpointOC::Closed(8))));
         let expected = Interval::new(EndpointOC::Closed(8), EndpointOC::Open(9), ());
-        println!("{:?}", a);
         assert!(a == Some(expected));
 
         let a = ism.head(Some(crate::LeftT::Left(EndpointOC::Closed(9))));
         let expected = None;
-        println!("{:?}", a);
         assert!(a == expected);
     }
 }

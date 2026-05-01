@@ -16,6 +16,7 @@ impl IntervalStretch {
     ///
     /// `Ev` is the underlying endpoint value type and must support `*` and `/`.
     /// `factor` must be non-zero.
+    #[allow(clippy::new_ret_no_self)]
     pub fn new<Is, Ev>(
         intervals: Is,
         factor: Ev,
@@ -49,17 +50,14 @@ mod tests {
 
         let a = ism.head(None);
         let expected = Interval::new(EndpointOC::Closed(3), EndpointOC::Open(12), ());
-        println!("{:?}", a);
         assert!(a == Some(expected));
 
         let a = ism.head(Some(crate::LeftT::Left(EndpointOC::Closed(6))));
         let expected = Interval::new(EndpointOC::Closed(6), EndpointOC::Open(12), ());
-        println!("{:?}", a);
         assert!(a == Some(expected));
 
         let a = ism.head(Some(crate::LeftT::Left(EndpointOC::Closed(12))));
         let expected = None;
-        println!("{:?}", a);
         assert!(a == expected);
     }
 }

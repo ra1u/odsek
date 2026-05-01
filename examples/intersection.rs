@@ -1,4 +1,4 @@
-//! Intersect two interval sets with the `&` operator.
+//! Intersect two interval sets.
 //!
 //! Run with: `cargo run --example intersection`
 
@@ -14,7 +14,7 @@ fn main() {
     let isb = IntervalsSingle::new(ib);
 
     // Intersection: (2, 3] tagged ("A", "B")
-    let result = (isa & isb).into_iter().collect::<Vec<_>>();
+    let result = and(isa, isb).into_iter().collect::<Vec<_>>();
 
     for iv in &result {
         println!("{:?}", iv);

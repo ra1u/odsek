@@ -3,10 +3,14 @@ use crate::intervals::*;
 use crate::IntervalsCache;
 
 #[cfg(feature = "operators")]
-use crate::IntervalsFromArray;
 use crate::IntervalsEndpointMap;
+#[cfg(feature = "operators")]
+use crate::IntervalsFromArray;
+#[cfg(feature = "operators")]
 use crate::IntervalsMap;
+#[cfg(feature = "operators")]
 use crate::IntervalsSingle;
+#[cfg(feature = "operators")]
 use core::ops::BitAnd;
 
 /// Intersection of two [`Intervals`] streams.
@@ -41,7 +45,7 @@ use core::ops::BitAnd;
 /// let ib = IntervalsSingle::new(oo(2, 4, "B"));
 ///
 /// // (2, 3] tagged ("A", "B")
-/// let result: Vec<_> = (ia & ib).into_iter().collect();
+/// let result: Vec<_> = and(ia, ib).into_iter().collect();
 /// assert_eq!(result, vec![oc(2, 3, ("A", "B"))]);
 /// ```
 pub struct IntervalsAnd<Ia, Ib> {

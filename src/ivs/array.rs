@@ -30,7 +30,7 @@ where
     type Value = V;
 
     fn head(&mut self, pos: Option<LeftT<E>>) -> Option<Interval<E, V>> {
-        if self.array.len() == 0 {
+        if self.array.is_empty() {
             return None;
         }
         if pos.is_none() {
@@ -69,14 +69,13 @@ mod tests {
         let a = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(2), 3);
         let arr = [a];
         let ia = IntervalsFromArray::new(&arr);
-        for i in ia.into_iter() {
+        if let Some(i) = ia.into_iter().next() {
             let x = i.left().endpoint().closed();
             let y = i.right().endpoint().closed();
             let v = i.value();
             assert_eq!(x.unwrap(), 1);
             assert_eq!(y.unwrap(), 2);
             assert_eq!(v, 3);
-            break;
         }
     }
 
@@ -111,7 +110,7 @@ mod tests {
                     Interval::new(
                         e.left().endpoint().clone(),
                         e.right().endpoint().clone(),
-                        e.value().clone(),
+                        e.value(),
                     )
                 };
 
@@ -159,7 +158,7 @@ mod tests {
                     Interval::new(
                         e.left().endpoint().clone(),
                         e.right().endpoint().clone(),
-                        e.value().clone(),
+                        e.value(),
                     )
                 };
 
