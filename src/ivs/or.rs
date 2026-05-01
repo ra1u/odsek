@@ -6,6 +6,7 @@ use crate::IntervalsCache;
 
 #[cfg(feature = "operators")]
 use crate::IntervalsFromArray;
+use crate::IntervalsEndpointMap;
 use crate::IntervalsMap;
 use crate::IntervalsSingle;
 use core::ops::BitOr;
@@ -138,6 +139,14 @@ where
 
 #[cfg(feature = "operators")]
 impl<It, F, Ic> BitOr<Ic> for IntervalsMap<It, F> {
+    type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;
+    fn bitor(self, c: Ic) -> Self::Output {
+        or(self, c)
+    }
+}
+
+#[cfg(feature = "operators")]
+impl<It, F, G, Tin, Tout, Ic> BitOr<Ic> for IntervalsEndpointMap<It, F, G, Tin, Tout> {
     type Output = IntervalsWrap<IntervalsOr<Self, Ic>>;
     fn bitor(self, c: Ic) -> Self::Output {
         or(self, c)

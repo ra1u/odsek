@@ -22,6 +22,14 @@ impl<E> EndpointMap for EndpointSymetric<E> {
     }
 }
 
+impl<T, U> EndpointMapInto<U> for EndpointSymetric<T> {
+    type EndpointValue = T;
+    type Output = EndpointSymetric<U>;
+    fn map_endpoint_into(self, f: impl Fn(T) -> U) -> EndpointSymetric<U> {
+        EndpointSymetric(f(self.0))
+    }
+}
+
 impl<T> EndpointSymetric<T> {
     pub fn value(&self) -> &T {
         &self.0

@@ -9,6 +9,12 @@ pub trait EndpointMap {
     fn map_endpoint(self, f: impl Fn(Self::EndpointValue) -> Self::EndpointValue) -> Self;
 }
 
+pub trait EndpointMapInto<U> {
+    type EndpointValue;
+    type Output;
+    fn map_endpoint_into(self, f: impl Fn(Self::EndpointValue) -> U) -> Self::Output;
+}
+
 /// Interval is a range between two endpoints and a value
 #[derive(Debug, Clone, PartialEq)]
 pub struct Interval<E, V> {
@@ -145,5 +151,27 @@ where
     type EndpointValue = E::EndpointValue;
     fn map_endpoint(self, f: impl Fn(E::EndpointValue) -> E::EndpointValue) -> Self {
         Right(self.value().map_endpoint(f))
+    }
+}
+
+impl<E, U> EndpointMapInto<U> for LeftT<E>
+where
+    E: EndpointMapInto<U>,
+{
+    type EndpointValue = E::EndpointValue;
+    type Output = LeftT<E::Output>;
+    fn map_endpoint_into(self, f: impl Fn(E::EndpointValue) -> U) -> LeftT<E::Output> {
+        Left(self.value().map_endpoint_into(f))
+    }
+}
+
+impl<E, U> EndpointMapInto<U> for RightT<E>
+where
+    E: EndpointMapInto<U>,
+{
+    type EndpointValue = E::EndpointValue;
+    type Output = RightT<E::Output>;
+    fn map_endpoint_into(self, f: impl Fn(E::EndpointValue) -> U) -> RightT<E::Output> {
+        Right(self.value().map_endpoint_into(f))
     }
 }

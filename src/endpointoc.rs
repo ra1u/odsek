@@ -32,6 +32,17 @@ impl<E> EndpointMap for EndpointOC<E> {
     }
 }
 
+impl<T, U> EndpointMapInto<U> for EndpointOC<T> {
+    type EndpointValue = T;
+    type Output = EndpointOC<U>;
+    fn map_endpoint_into(self, f: impl Fn(T) -> U) -> EndpointOC<U> {
+        match self {
+            EndpointOC::Open(a) => EndpointOC::Open(f(a)),
+            EndpointOC::Closed(a) => EndpointOC::Closed(f(a)),
+        }
+    }
+}
+
 impl<T> EndpointOC<T> {
     pub fn open(&self) -> Option<T>
     where

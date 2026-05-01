@@ -485,4 +485,24 @@ mod tests {
             )
         );
     }
+
+    #[test]
+    fn endpoint_map_intersects_with_operator() {
+        // [1, 4) scaled x5 -> [5, 20); intersect with [5, 10) -> [5, 10)
+        let a = Interval::new(EndpointOC::Closed(1), EndpointOC::Open(4), "A");
+        let b = Interval::new(EndpointOC::Closed(5), EndpointOC::Open(10), "B");
+
+        let ia = IntervalsSingle::new(a).map_endpoints(|x: i32| x * 5, |x: i32| x / 5);
+        let ib = IntervalsSingle::new(b);
+
+        let result: Vec<_> = (ia & ib).into_iter().collect();
+        assert_eq!(
+            result,
+            vec![Interval::new(
+                EndpointOC::Closed(5),
+                EndpointOC::Open(10),
+                ("A", "B"),
+            )]
+        );
+    }
 }
