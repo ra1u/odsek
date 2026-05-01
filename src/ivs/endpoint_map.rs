@@ -106,7 +106,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{EndpointOC, EndpointSymetric, IntervalsSingle};
+    use crate::{EndpointOC, EndpointSymmetric, IntervalsSingle};
 
     #[test]
     fn scale_same_type() {
@@ -130,11 +130,8 @@ mod tests {
     fn type_change_i32_to_i64() {
         let i = Interval::new(EndpointOC::Closed(1_i32), EndpointOC::Open(4_i32), ());
         let is = IntervalsSingle::new(i);
-        let mut m = IntervalsEndpointMap::new(
-            is,
-            |x: i32| x as i64 * 1_000,
-            |x: i64| (x / 1_000) as i32,
-        );
+        let mut m =
+            IntervalsEndpointMap::new(is, |x: i32| x as i64 * 1_000, |x: i64| (x / 1_000) as i32);
         let a = m.head(None);
         let expected = Interval::new(
             EndpointOC::Closed(1_000_i64),
@@ -145,12 +142,12 @@ mod tests {
     }
 
     #[test]
-    fn symetric_endpoint() {
-        let i = Interval::new(EndpointSymetric(2), EndpointSymetric(5), "A");
+    fn symmetric_endpoint() {
+        let i = Interval::new(EndpointSymmetric(2), EndpointSymmetric(5), "A");
         let is = IntervalsSingle::new(i);
         let mut m = IntervalsEndpointMap::new(is, |x: i32| x + 10, |x: i32| x - 10);
         let a = m.head(None);
-        let expected = Interval::new(EndpointSymetric(12), EndpointSymetric(15), "A");
+        let expected = Interval::new(EndpointSymmetric(12), EndpointSymmetric(15), "A");
         assert_eq!(a, Some(expected));
     }
 

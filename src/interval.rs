@@ -1,7 +1,7 @@
 /// Toggle the open/closed flavor of an endpoint value.
 ///
 /// For [`EndpointOC`](crate::EndpointOC), this swaps `Open` ↔ `Closed`. For
-/// [`EndpointSymetric`](crate::EndpointSymetric), the toggle is the identity
+/// [`EndpointSymmetric`](crate::EndpointSymmetric), the toggle is the identity
 /// because its open/closed status depends only on which side it sits on.
 ///
 /// Used by [`LeftT::into_right`] and [`RightT::into_left`] to convert between

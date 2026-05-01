@@ -1,9 +1,9 @@
 #[cfg(test)]
 mod tests {
 
+    use interval::endpoint_symmetric;
     use interval::EndpointOC::*;
-    use interval::endpoint_sym;
-    use interval::EndpointSymetric;
+    use interval::EndpointSymmetric;
     use interval::*;
 
     fn ni<T, V>(
@@ -31,7 +31,7 @@ mod tests {
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
         let bi = IntervalsSingle::new(bi);
-        (ai | bi).map(merge).into_iter().collect()
+        or(ai, bi).map(merge).into_iter().collect()
     }
 
     #[test]
@@ -150,7 +150,7 @@ mod tests {
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
         let bi = IntervalsSingle::new(bi);
-        (ai & bi).into_iter().collect()
+        and(ai, bi).into_iter().collect()
     }
 
     #[test]
@@ -270,7 +270,7 @@ mod tests {
         let ia = IntervalsFromArray::new(va.as_slice());
         let ib = IntervalsFromArray::new(vb.as_slice());
 
-        let ic = ia & ib;
+        let ic = and(ia, ib);
 
         //let ich = ic.head(None);
 
@@ -289,17 +289,17 @@ mod tests {
         );
     }
 
-    // --- EndpointSymetric tests ---
+    // --- EndpointSymmetric tests ---
 
-    fn ep(v: i32) -> EndpointSymetric<i32> {
-        endpoint_sym(v)
+    fn ep(v: i32) -> EndpointSymmetric<i32> {
+        endpoint_symmetric(v)
     }
 
     fn ni_s<T, V>(
-        left: &EndpointSymetric<T>,
-        right: &EndpointSymetric<T>,
+        left: &EndpointSymmetric<T>,
+        right: &EndpointSymmetric<T>,
         value: &V,
-    ) -> Interval<EndpointSymetric<T>, V>
+    ) -> Interval<EndpointSymmetric<T>, V>
     where
         T: Clone,
         V: Clone,
@@ -308,29 +308,29 @@ mod tests {
     }
 
     fn iter_or_gen_s(
-        ia: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
-        ib: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
-    ) -> Vec<Interval<EndpointSymetric<i32>, (bool, bool)>> {
+        ia: (&EndpointSymmetric<i32>, &EndpointSymmetric<i32>),
+        ib: (&EndpointSymmetric<i32>, &EndpointSymmetric<i32>),
+    ) -> Vec<Interval<EndpointSymmetric<i32>, (bool, bool)>> {
         let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
         let bi = IntervalsSingle::new(bi);
-        (ai | bi).map(merge).into_iter().collect()
+        or(ai, bi).map(merge).into_iter().collect()
     }
 
     fn iter_and_gen_s(
-        ia: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
-        ib: (&EndpointSymetric<i32>, &EndpointSymetric<i32>),
-    ) -> Vec<Interval<EndpointSymetric<i32>, ((), ())>> {
+        ia: (&EndpointSymmetric<i32>, &EndpointSymmetric<i32>),
+        ib: (&EndpointSymmetric<i32>, &EndpointSymmetric<i32>),
+    ) -> Vec<Interval<EndpointSymmetric<i32>, ((), ())>> {
         let ai = Interval::new(ia.0.clone(), ia.1.clone(), ());
         let bi = Interval::new(ib.0.clone(), ib.1.clone(), ());
         let ai = IntervalsSingle::new(ai);
         let bi = IntervalsSingle::new(bi);
-        (ai & bi).into_iter().collect()
+        and(ai, bi).into_iter().collect()
     }
 
     #[test]
-    fn or_test_symetric() {
+    fn or_test_symmetric() {
         let p1 = ep(1);
         let p2 = ep(2);
         let p3 = ep(3);
@@ -350,7 +350,7 @@ mod tests {
         assert_eq!(i1, v1);
 
         // [1,3) [2,4) — overlapping
-        // toggle is identity for EndpointSymetric, so toggle_ref returns same value
+        // toggle is identity for EndpointSymmetric, so toggle_ref returns same value
         let i1 = iter_or_gen_s((&p1, &p3), (&p2, &p4));
         let v1 = vec![
             ni_s(&p1, &p2, &tf),
@@ -369,7 +369,7 @@ mod tests {
     }
 
     #[test]
-    fn and_test_symetric() {
+    fn and_test_symmetric() {
         let p1 = ep(1);
         let p2 = ep(2);
         let p3 = ep(3);
@@ -395,7 +395,7 @@ mod tests {
     }
 
     #[test]
-    fn and_nearly_equal_symetric() {
+    fn and_nearly_equal_symmetric() {
         let p1 = ep(1);
         let p2 = ep(2);
 
@@ -413,8 +413,8 @@ mod tests {
     }
 
     #[test]
-    fn test_and_vec_symetric() {
-        fn s<T>(a: i32, b: i32, v: T) -> Interval<EndpointSymetric<i32>, T> {
+    fn test_and_vec_symmetric() {
+        fn s<T>(a: i32, b: i32, v: T) -> Interval<EndpointSymmetric<i32>, T> {
             Interval::new(ep(a), ep(b), v)
         }
 
@@ -425,7 +425,7 @@ mod tests {
         let ia = IntervalsFromArray::new(va.as_slice());
         let ib = IntervalsFromArray::new(vb.as_slice());
 
-        let ic = ia & ib;
+        let ic = and(ia, ib);
         let vc = ic.into_iter().collect::<Vec<_>>();
 
         // [1,3) & [2,6) = [2,3)
@@ -470,7 +470,7 @@ mod tests {
         let ib = IntervalsFromArray::new(vb.as_slice());
 
         // compose two intervals applying union operation
-        let ic = ia & ib;
+        let ic = and(ia, ib);
         // convert into vector of intervals
         let vc = ic.into_iter().collect::<Vec<_>>();
 
@@ -495,7 +495,7 @@ mod tests {
         let ia = IntervalsSingle::new(a).map_endpoints(|x: i32| x * 5, |x: i32| x / 5);
         let ib = IntervalsSingle::new(b);
 
-        let result: Vec<_> = (ia & ib).into_iter().collect();
+        let result: Vec<_> = and(ia, ib).into_iter().collect();
         assert_eq!(
             result,
             vec![Interval::new(

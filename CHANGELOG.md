@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial release.
-- `Interval<E, V>` with open/closed endpoint support via `EndpointOC` and symmetric `[a, b)` endpoints via `EndpointSymetric`.
+- `Interval<E, V>` with open/closed endpoint support via `EndpointOC` and symmetric `[a, b)` endpoints via `EndpointSymmetric`.
 - `Intervals` trait with pull-based `head(pos)` API.
 - Combinators: `IntervalsSingle`, `IntervalsFromArray`, `IntervalsAnd`, `IntervalsOr`, `IntervalsMap`, `IntervalsCache`, `IntervalShift`, `IntervalStretch`.
 - `operators` feature flag enabling `&` (intersection) and `|` (union) operator overloads.

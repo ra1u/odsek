@@ -24,7 +24,7 @@ use crate::interval::*;
 /// - memoization via [`IntervalsCache`](crate::IntervalsCache)
 pub trait Intervals {
     /// The endpoint flavor — typically [`EndpointOC`](crate::EndpointOC) or
-    /// [`EndpointSymetric`](crate::EndpointSymetric).
+    /// [`EndpointSymmetric`](crate::EndpointSymmetric).
     type Endpoint;
     /// The value attached to each interval.
     type Value;

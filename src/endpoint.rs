@@ -1,2 +1,2 @@
 pub use crate::endpointoc::*;
-pub use crate::endpointsymetric::*;
+pub use crate::endpointsymmetric::*;
