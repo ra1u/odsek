@@ -5,6 +5,7 @@ edition = "2021"
 rust-version = "1.70"
 description = "Lazy, pull-based composition of mathematical interval sets with open/closed endpoints, no_std-compatible."
 license = "MIT OR Apache-2.0"
+readme = "README.md"
 keywords = ["interval", "intervals", "no-std", "math", "ranges"]
 categories = ["data-structures", "no-std", "mathematics"]
 
