@@ -4,10 +4,14 @@ Lazy, pull-based composition of mathematical interval sets — `no_std`-compatib
 
 An `Intervals` is an ordered, non-overlapping set of `Interval`s. Sets compose via set operations (intersection `&`, union `|`) and transforms (`map`, `IntervalShift`) without intermediate allocations. Each `Interval` carries a value, so composition can also be read as joining attributed segments.
 
+## When to use this crate
+
+Use `interval` when you need to combine ordered interval streams while preserving the data attached to each segment: calendars, availability windows, timeline annotations, numeric domains, or other range-like datasets. It is designed for libraries and embedded/no-heap contexts that want lazy composition instead of building intermediate `Vec`s.
+
 ## Features
 
 - `no_std` — no heap allocation in the core API.
-- Open and closed endpoints (`EndpointOC::{Open, Closed}`), or symmetric `[a, b)` endpoints (`EndpointSymetric`).
+- Open and closed endpoints (`EndpointOC::{Open, Closed}`), or symmetric `[a, b)` endpoints (`EndpointSymmetric`).
 - Pull-based: `head(pos)` returns the next interval whose right endpoint is `> pos`. Random-access friendly.
 - Composable: `&` (intersection) yields tupled values, `|` (union) yields `(Option<A>, Option<B>)`.
 - Built-in combinators: `IntervalsSingle`, `IntervalsFromArray`, `IntervalShift`, `IntervalsCache`, `IntervalsMap`.
@@ -25,10 +29,28 @@ let isb = IntervalsSingle::new(ib);
 
 // (2, 3] with value ("A", "B")
 let intersection = (isa & isb).into_iter().collect::<Vec<_>>();
-assert_eq!(intersection.len(), 1);
+assert_eq!(
+    intersection,
+    vec![Interval::new(
+        EndpointOC::Open(2),
+        EndpointOC::Closed(3),
+        ("A", "B"),
+    )],
+);
+
+let left = IntervalsSingle::new(Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A"));
+let right = IntervalsSingle::new(Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B"));
+
+// Union preserves which side contributed to each output segment.
+let union = (left | right).into_iter().collect::<Vec<_>>();
+assert_eq!(union.len(), 3);
 ```
 
 More examples in [`examples/`](examples/): [intersection.rs](examples/intersection.rs), [union.rs](examples/union.rs), [shift.rs](examples/shift.rs). Run with `cargo run --example intersection`.
+
+## Endpoint semantics
+
+`EndpointOC::Closed(x)` includes `x`; `EndpointOC::Open(x)` excludes it. When a boundary is reused as the end of one segment and the start of another, the crate toggles open/closed status so adjacent output intervals do not double-count the same boundary. `EndpointSymmetric(x)` is simpler: left endpoints are treated as closed and right endpoints as open, so intervals follow the standard `[a, b)` convention.
 
 ## Feature flags
 

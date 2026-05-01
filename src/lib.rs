@@ -1,35 +1,40 @@
-//! # Library for composing [intervals](https://en.wikipedia.org/wiki/Interval_(mathematics))
+//! # Lazy interval-set composition
 //!
-//! ## Features
+//! `interval` provides allocation-free, pull-based composition of ordered,
+//! non-overlapping mathematical interval sets. Each [`Interval`] carries a
+//! value, so intersections and unions can also be read as joins over tagged
+//! segments.
 //!
-//! * no_std - library is usable in no_std environment (no heap allocation)
-//! * Interval is pair of two Positions and Value ((left, right), value)
-//!   * Position is any type implementing PartialOrd and Clone and Value is any type implementing Copy
-//! * Interval is closed or open on left or right side
-//! * Intervals is ordered and non-overlaping set of intervals. It is commonly created from Iterator of Intervals.
-//! * Intervals can be composed with union or intersection
+//! The core API is `no_std` and does not allocate. Streams are queried through
+//! [`Intervals::head`], which returns the next interval after a requested
+//! position; iteration and combinators are layered on top of that primitive.
+//!
+//! ## Endpoint flavors
+//!
+//! * [`EndpointOC`] supports explicitly open or closed boundaries.
+//! * [`EndpointSymmetric`] represents the common `[a, b)` convention: closed
+//!   on the left, open on the right.
+//!
+//! ## Composition
+//!
+//! With the default `operators` feature, `&` computes intersection and `|`
+//! computes union. Disable default features to use the explicit [`and`] and
+//! [`or`] functions instead.
 //!
 //! ## Examples
 //!
-//! compose two intervals
 //! ```
 //! use interval::*;
 //!
-//! // create first interval [1,3] containing value "A"
 //! let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
-//! // create other interval (2,4) containing value "B"
 //! let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");
 //!
-//! // convert single interval into intervals (set of intervals)
 //! let isa = IntervalsSingle::new(ia);
 //! let isb = IntervalsSingle::new(ib);
 //!
-//! // compose two intervals applying union operation
-//! let and_ab = isa & isb;
-//! // convert into vector of intervals
+//! let and_ab = and(isa, isb);
 //! let and_ab_vec = and_ab.into_iter().collect::<Vec<_>>();
 //!
-//! // check result is interval (2,3] containing tuple ("A","B")
 //! assert_eq!(and_ab_vec.len(), 1);
 //! assert_eq!(and_ab_vec[0], Interval::new(EndpointOC::Open(2), EndpointOC::Closed(3), ("A","B")));
 //! ```
@@ -41,7 +46,7 @@ mod interval;
 pub use self::interval::*;
 
 mod endpointoc;
-mod endpointsymetric;
+mod endpointsymmetric;
 
 mod endpoint;
 pub use self::endpoint::*;
