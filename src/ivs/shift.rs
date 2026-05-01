@@ -1,42 +1,25 @@
 use core::ops::Add;
 use core::ops::Sub;
 
-use crate::interval::*;
-use crate::intervals::*;
+use crate::ivs::endpoint_map::IntervalsEndpointMap;
 
-pub struct IntervalShift<Is, Ev> {
-    intervals: Is,
-    offset: Ev,
-}
+pub struct IntervalShift;
 
-impl<Is, Ev> IntervalShift<Is, Ev> {
-    pub fn new(intervals: Is, offset: Ev) -> Self {
-        IntervalShift { intervals, offset }
-    }
-}
-
-impl<Is, Ev> Intervals for IntervalShift<Is, Ev>
-where
-    Is: Intervals,
-    Is::Endpoint: EndpointMap<EndpointValue = Ev> + Clone,
-    Ev: Add<Output = Ev> + Sub<Output = Ev> + Clone,
-    Is::Value: Copy,
-{
-    type Endpoint = Is::Endpoint;
-    type Value = Is::Value;
-    fn head(
-        &mut self,
-        pos: Option<LeftT<Self::Endpoint>>,
-    ) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        let p = pos.map(|e| e.map_endpoint(|v| v - self.offset.clone()));
-        let r = self.intervals.head(p);
-
-        r.map(|it| {
-            let a = it.left().map_endpoint(|v| v + self.offset.clone());
-            let b = it.right().map_endpoint(|v| v + self.offset.clone());
-            let val = it.value();
-            Interval::new_lr(a, b, val)
-        })
+impl IntervalShift {
+    pub fn new<Is, Ev>(
+        intervals: Is,
+        offset: Ev,
+    ) -> IntervalsEndpointMap<Is, impl Fn(Ev) -> Ev + Clone, impl Fn(Ev) -> Ev + Clone, Ev, Ev>
+    where
+        Ev: Add<Output = Ev> + Sub<Output = Ev> + Clone,
+    {
+        let off_fwd = offset.clone();
+        let off_inv = offset;
+        IntervalsEndpointMap::new(
+            intervals,
+            move |v: Ev| v + off_fwd.clone(),
+            move |v: Ev| v - off_inv.clone(),
+        )
     }
 }
 
