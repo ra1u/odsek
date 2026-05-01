@@ -6,7 +6,7 @@ where
     Is: Intervals,
 {
     intervals: Is,
-    pos: Option<LeftT<Is::Endpoint>>,
+    pos: Option<Option<LeftT<Is::Endpoint>>>,
     value: Option<Interval<Is::Endpoint, Is::Value>>,
 }
 
@@ -41,50 +41,13 @@ where
         &mut self,
         pos: Option<LeftT<Self::Endpoint>>,
     ) -> Option<Interval<Self::Endpoint, Self::Value>> {
-        match pos {
-            None => match self.pos {
-                None => match self.value {
-                    Some(_) => self.value.clone(),
-                    None => {
-                        self.value = self.intervals.head(None);
-                        self.value.clone()
-                    }
-                },
-                Some(_) => {
-                    self.pos = None;
-                    self.value = self.intervals.head(None);
-                    self.value.clone()
-                }
-            },
-            Some(ref p) => match self.pos {
-                Some(ref ps) => {
-                    if ps == p {
-                        self.value.clone()
-                    } else if ps < p {
-                        match self.value {
-                            Some(ref v) => {
-                                if p < &v.right().into_left() {
-                                    self.value.clone()
-                                } else {
-                                    self.pos = pos.clone();
-                                    self.value = self.intervals.head(pos);
-                                    self.value.clone()
-                                }
-                            }
-                            None => None,
-                        }
-                    } else {
-                        self.pos = pos.clone();
-                        self.value = self.intervals.head(pos);
-                        self.value.clone()
-                    }
-                }
-                None => {
-                    self.pos = pos.clone();
-                    self.value = self.intervals.head(pos);
-                    self.value.clone()
-                }
-            },
+        if let Some(cached_pos) = &self.pos {
+            if cached_pos == &pos {
+                return self.value.clone();
+            }
         }
+        self.value = self.intervals.head(pos.clone());
+        self.pos = Some(pos);
+        self.value.clone()
     }
 }
