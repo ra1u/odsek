@@ -22,5 +22,8 @@ pub use self::single::*;
 pub(crate) mod shift;
 pub use self::shift::*;
 
+pub(crate) mod stretch;
+pub use self::stretch::*;
+
 pub(crate) mod endpoint_map;
 pub use self::endpoint_map::*;
