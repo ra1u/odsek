@@ -161,7 +161,7 @@ impl<E> EndpointOC<E> {
     }
 
     /// Returns `true` if this endpoint is `Closed`.
-    pub fn is_close(&self) -> bool {
+    pub fn is_closed(&self) -> bool {
         !self.is_open()
     }
 
