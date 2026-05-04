@@ -7,23 +7,26 @@ use crate::ivs::endpoint_map::IntervalsEndpointMap;
 ///
 /// `IntervalStretch::new(intervals, factor)` returns a stream where every
 /// endpoint has been multiplied by `factor`; queries are translated back
-/// through division. `factor` must be non-zero (zero would collapse every
-/// interval to a point and make the inverse division undefined).
+/// through division. `factor` must be strictly positive so the endpoint
+/// transform remains monotonically increasing and invertible.
 pub struct IntervalStretch;
 
 impl IntervalStretch {
     /// Build a scaled stream.
     ///
     /// `Ev` is the underlying endpoint value type and must support `*` and `/`.
-    /// `factor` must be non-zero.
+    /// `factor` must be greater than `Ev::default()`, which should represent
+    /// zero for numeric endpoint values.
     #[allow(clippy::new_ret_no_self)]
     pub fn new<Is, Ev>(
         intervals: Is,
         factor: Ev,
     ) -> IntervalsEndpointMap<Is, impl Fn(Ev) -> Ev + Clone, impl Fn(Ev) -> Ev + Clone, Ev, Ev>
     where
-        Ev: Mul<Output = Ev> + Div<Output = Ev> + Clone,
+        Ev: Mul<Output = Ev> + Div<Output = Ev> + Clone + Default + PartialOrd,
     {
+        assert!(factor > Ev::default(), "factor must be positive");
+
         let f_fwd = factor.clone();
         let f_inv = factor;
         IntervalsEndpointMap::new(
@@ -59,5 +62,23 @@ mod tests {
         let a = ism.head(Some(crate::LeftT::Left(EndpointOC::Closed(12))));
         let expected = None;
         assert!(a == expected);
+    }
+
+    #[test]
+    #[should_panic(expected = "factor must be positive")]
+    fn zero_factor_panics() {
+        let i = Interval::new(EndpointOC::Closed(1), EndpointOC::Open(4), ());
+        let is = IntervalsSingle::new(i);
+
+        let _ = IntervalStretch::new(is, 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "factor must be positive")]
+    fn negative_factor_panics() {
+        let i = Interval::new(EndpointOC::Closed(1), EndpointOC::Open(4), ());
+        let is = IntervalsSingle::new(i);
+
+        let _ = IntervalStretch::new(is, -1);
     }
 }
