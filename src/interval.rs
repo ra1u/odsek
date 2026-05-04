@@ -43,11 +43,11 @@ pub trait EndpointMapInto<U> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Interval<E, V> {
     /// The left (lower) endpoint.
-    pub left_endpoint: LeftT<E>,
+    left_endpoint: LeftT<E>,
     /// The right (upper) endpoint.
-    pub right_endpoint: RightT<E>,
+    right_endpoint: RightT<E>,
     /// The value attached to this interval.
-    pub value: V,
+    value: V,
 }
 
 /// Wraps an endpoint to mark it as the *left* (lower) side of an interval.
@@ -91,6 +91,21 @@ impl<T> LeftT<T> {
 }
 
 impl<E, V> Interval<E, V> {
+    /// Borrow the side-tagged left endpoint.
+    pub fn left_endpoint(&self) -> &LeftT<E> {
+        &self.left_endpoint
+    }
+
+    /// Borrow the side-tagged right endpoint.
+    pub fn right_endpoint(&self) -> &RightT<E> {
+        &self.right_endpoint
+    }
+
+    /// Borrow the attached value.
+    pub fn value_ref(&self) -> &V {
+        &self.value
+    }
+
     /// Clone the left endpoint.
     pub fn left(&self) -> LeftT<E>
     where

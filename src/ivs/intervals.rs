@@ -50,12 +50,12 @@ pub trait Intervals {
 /// limitations on blanket impls.
 pub struct IntervalsWrap<W> {
     /// The wrapped inner stream.
-    pub wrap: W,
+    wrap: W,
 }
 
 impl<W> IntervalsWrap<W> {
     /// Wrap an inner stream.
-    pub fn new(wrap: W) -> IntervalsWrap<W> {
+    pub(crate) fn new(wrap: W) -> IntervalsWrap<W> {
         IntervalsWrap { wrap }
     }
 

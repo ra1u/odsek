@@ -56,23 +56,21 @@ where
         let i_b = self.i_b.head(pos.clone());
         // one is none
         if i_a.is_none() {
-            return i_b.map(|v| Interval {
-                left_endpoint: match pos {
+            return i_b.map(|v| {
+                let left = match pos {
                     None => v.left().clone(),
                     Some(p) => v.left().max(p),
-                },
-                right_endpoint: v.right(),
-                value: (None, Some(v.value())),
+                };
+                Interval::new_lr(left, v.right(), (None, Some(v.value())))
             });
         }
         if i_b.is_none() {
-            return i_a.map(|v| Interval {
-                left_endpoint: match pos {
+            return i_a.map(|v| {
+                let left = match pos {
                     None => v.left().clone(),
                     Some(p) => v.left().max(p),
-                },
-                right_endpoint: v.right(),
-                value: (Some(v.value()), None),
+                };
+                Interval::new_lr(left, v.right(), (Some(v.value()), None))
             });
         }
 
