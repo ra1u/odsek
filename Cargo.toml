@@ -11,9 +11,6 @@ keywords = ["interval", "intervals", "no-std", "math", "ranges"]
 categories = ["data-structures", "no-std", "mathematics"]
 exclude = [".codex", ".codex/", "Cargo.lock", "CLAUDE.md", "target/"]
 
-[dev-dependencies]
-rand = "0.8.5"
-
 [features]
 default = ["operators"]
 operators = []
