@@ -1,23 +1,38 @@
-//! Union two interval sets.
+//! Union two sets of intervals.
 //!
-//! Each output interval carries `(Option<A>, Option<B>)`, so callers can tell
-//! which input(s) covered each region.
+//! `or(A, B)` walks both streams in parallel and emits one segment per
+//! distinct sub-region. Each output value is `(Option<A>, Option<B>)` so
+//! the caller can tell which input(s) covered that region: `(Some, None)`
+//! is A-only, `(None, Some)` is B-only, `(Some, Some)` is overlap. Gaps
+//! between covered regions are simply not emitted.
 //!
 //! Run with: `cargo run --example union`
 
 use odsek::*;
 
+fn cc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
+}
+fn co<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
+}
+fn oc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
+}
+fn oo<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
+}
+
 fn main() {
-    // [1, 3] tagged "A"
-    let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
-    // (2, 4) tagged "B"
-    let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");
+    // A = { [1,3] "A1",  [4,7) "A2",  (9,11] "A3" }
+    let va = [cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
+    // B = { (2,6) "B1",  [6,12] "B2", [12,14] "B3" }
+    let vb = [oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
-    let isa = IntervalsSingle::new(ia);
-    let isb = IntervalsSingle::new(ib);
+    let ia = IntervalsFromArray::new(&va);
+    let ib = IntervalsFromArray::new(&vb);
 
-    // Union: [1,2] -> (Some("A"), None), (2,3] -> (Some("A"), Some("B")), (3,4) -> (None, Some("B"))
-    for iv in or(isa, isb).into_iter() {
+    for iv in or(ia, ib).into_iter() {
         println!("{:?}", iv);
     }
 }

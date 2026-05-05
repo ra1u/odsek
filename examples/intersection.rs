@@ -1,28 +1,50 @@
-//! Intersect two interval sets.
+//! Intersect two sets of intervals.
+//!
+//! `IntervalsFromArray` lifts a sorted slice of `Interval`s into an
+//! `Intervals` stream. Two such streams compose with `and(...)` to yield a
+//! third stream whose values are pairs `(A, B)` from the overlapping
+//! segments.
 //!
 //! Run with: `cargo run --example intersection`
 
 use odsek::*;
 
+// helpers for readability: cc=[a,b], co=[a,b), oc=(a,b], oo=(a,b)
+fn cc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
+}
+fn co<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
+}
+fn oc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
+}
+fn oo<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+    Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
+}
+
 fn main() {
-    // [1, 3] tagged "A"
-    let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
-    // (2, 4) tagged "B"
-    let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");
+    // A = { [1,3] "A1",  [4,7) "A2",  (9,11] "A3" }
+    let va = [cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
+    // B = { (2,6) "B1",  [6,12] "B2", [12,14] "B3" }
+    let vb = [oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 
-    let isa = IntervalsSingle::new(ia);
-    let isb = IntervalsSingle::new(ib);
+    let ia = IntervalsFromArray::new(&va);
+    let ib = IntervalsFromArray::new(&vb);
 
-    // Intersection: (2, 3] tagged ("A", "B")
-    let result = and(isa, isb).into_iter().collect::<Vec<_>>();
+    let result = and(ia, ib).into_iter().collect::<Vec<_>>();
 
     for iv in &result {
         println!("{:?}", iv);
     }
 
-    assert_eq!(result.len(), 1);
     assert_eq!(
-        result[0],
-        Interval::new(EndpointOC::Open(2), EndpointOC::Closed(3), ("A", "B"))
+        result,
+        vec![
+            oc(2, 3, ("A1", "B1")),
+            co(4, 6, ("A2", "B1")),
+            co(6, 7, ("A2", "B2")),
+            oc(9, 11, ("A3", "B2")),
+        ]
     );
 }

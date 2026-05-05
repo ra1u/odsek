@@ -23,20 +23,43 @@
 //!
 //! ## Examples
 //!
+//! Build interval sets with [`IntervalsFromArray`] and compose them. Each
+//! output segment carries the values from whichever input(s) covered it.
+//!
 //! ```
 //! use odsek::*;
 //!
-//! let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
-//! let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");
+//! fn cc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+//!     Interval::new(EndpointOC::Closed(a), EndpointOC::Closed(b), v)
+//! }
+//! fn co<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+//!     Interval::new(EndpointOC::Closed(a), EndpointOC::Open(b), v)
+//! }
+//! fn oc<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+//!     Interval::new(EndpointOC::Open(a), EndpointOC::Closed(b), v)
+//! }
+//! fn oo<V>(a: i32, b: i32, v: V) -> Interval<EndpointOC<i32>, V> {
+//!     Interval::new(EndpointOC::Open(a), EndpointOC::Open(b), v)
+//! }
 //!
-//! let isa = IntervalsSingle::new(ia);
-//! let isb = IntervalsSingle::new(ib);
+//! // A = { [1,3] "A1", [4,7) "A2", (9,11] "A3" }
+//! let va = [cc(1, 3, "A1"), co(4, 7, "A2"), oc(9, 11, "A3")];
+//! // B = { (2,6) "B1", [6,12] "B2", [12,14] "B3" }
+//! let vb = [oo(2, 6, "B1"), cc(6, 12, "B2"), cc(12, 14, "B3")];
 //!
-//! let and_ab = and(isa, isb);
-//! let and_ab_vec = and_ab.into_iter().collect::<Vec<_>>();
+//! let ia = IntervalsFromArray::new(&va);
+//! let ib = IntervalsFromArray::new(&vb);
 //!
-//! assert_eq!(and_ab_vec.len(), 1);
-//! assert_eq!(and_ab_vec[0], Interval::new(EndpointOC::Open(2), EndpointOC::Closed(3), ("A","B")));
+//! let intersection = and(ia, ib).into_iter().collect::<Vec<_>>();
+//! assert_eq!(
+//!     intersection,
+//!     vec![
+//!         oc(2, 3, ("A1", "B1")),
+//!         co(4, 6, ("A2", "B1")),
+//!         co(6, 7, ("A2", "B2")),
+//!         oc(9, 11, ("A3", "B2")),
+//!     ],
+//! );
 //! ```
 
 // no_std when not testing
