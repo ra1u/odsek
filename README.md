@@ -1,5 +1,11 @@
 # interval
 
+[![Crates.io](https://img.shields.io/crates/v/interval.svg)](https://crates.io/crates/interval)
+[![Docs.rs](https://docs.rs/interval/badge.svg)](https://docs.rs/interval)
+[![CI](https://github.com/ra1u/interval/actions/workflows/ci.yml/badge.svg)](https://github.com/ra1u/interval/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+[![MSRV](https://img.shields.io/badge/MSRV-1.70-blue.svg)](#minimum-supported-rust-version)
+
 Lazy, pull-based composition of mathematical interval sets — `no_std`-compatible, allocation-free.
 
 An `Intervals` is an ordered, non-overlapping set of `Interval`s. Sets compose via set operations (intersection `&`, union `|`) and transforms (`map`, `IntervalShift`) without intermediate allocations. Each `Interval` carries a value, so composition can also be read as joining attributed segments.
