@@ -1,6 +1,6 @@
 //! # Lazy interval-set composition
 //!
-//! `interval` provides allocation-free, pull-based composition of ordered,
+//! `odsek` provides allocation-free, pull-based composition of ordered,
 //! non-overlapping mathematical interval sets. Each [`Interval`] carries a
 //! value, so intersections and unions can also be read as joins over tagged
 //! segments.
@@ -24,7 +24,7 @@
 //! ## Examples
 //!
 //! ```
-//! use interval::*;
+//! use odsek::*;
 //!
 //! let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
 //! let ib = Interval::new(EndpointOC::Open(2), EndpointOC::Open(4), "B");

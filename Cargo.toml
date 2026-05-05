@@ -1,13 +1,13 @@
 [package]
-name = "interval"
+name = "odsek"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.70"
 description = "Lazy, pull-based composition of mathematical interval sets with open/closed endpoints, no_std-compatible."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-documentation = "https://docs.rs/interval"
-repository = "https://github.com/ra1u/interval"
+documentation = "https://docs.rs/odsek"
+repository = "https://github.com/ra1u/odsek"
 keywords = ["interval", "intervals", "no-std", "math", "ranges"]
 categories = ["data-structures", "no-std", "mathematics"]
 exclude = ["Cargo.lock","target/"]

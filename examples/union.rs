@@ -5,7 +5,7 @@
 //!
 //! Run with: `cargo run --example union`
 
-use interval::*;
+use odsek::*;
 
 fn main() {
     // [1, 3] tagged "A"

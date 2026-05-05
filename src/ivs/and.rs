@@ -26,7 +26,7 @@ use core::ops::BitAnd;
 /// expensive to query and may be hit multiple times.
 ///
 /// ```
-/// use interval::*;
+/// use odsek::*;
 ///
 /// // [a, b] tagged v
 /// fn cc<T>(a: i32, b: i32, v: T) -> Interval<EndpointOC<i32>, T> {

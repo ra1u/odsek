@@ -1,10 +1,10 @@
 #[cfg(test)]
 mod tests {
 
-    use interval::endpoint_symmetric;
-    use interval::EndpointOC::*;
-    use interval::EndpointSymmetric;
-    use interval::*;
+    use odsek::endpoint_symmetric;
+    use odsek::EndpointOC::*;
+    use odsek::EndpointSymmetric;
+    use odsek::*;
 
     fn ni<T, V>(
         left: &EndpointOC<T>,

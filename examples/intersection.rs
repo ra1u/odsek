@@ -2,7 +2,7 @@
 //!
 //! Run with: `cargo run --example intersection`
 
-use interval::*;
+use odsek::*;
 
 fn main() {
     // [1, 3] tagged "A"

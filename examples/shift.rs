@@ -2,7 +2,7 @@
 //!
 //! Run with: `cargo run --example shift`
 
-use interval::*;
+use odsek::*;
 
 fn main() {
     // [1, 4)

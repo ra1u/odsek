@@ -1,8 +1,8 @@
-# interval
+# odsek
 
-[![Crates.io](https://img.shields.io/crates/v/interval.svg)](https://crates.io/crates/interval)
-[![Docs.rs](https://docs.rs/interval/badge.svg)](https://docs.rs/interval)
-[![CI](https://github.com/ra1u/interval/actions/workflows/ci.yml/badge.svg)](https://github.com/ra1u/interval/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/odsek.svg)](https://crates.io/crates/odsek)
+[![Docs.rs](https://docs.rs/odsek/badge.svg)](https://docs.rs/odsek)
+[![CI](https://github.com/ra1u/odsek/actions/workflows/ci.yml/badge.svg)](https://github.com/ra1u/odsek/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![MSRV](https://img.shields.io/badge/MSRV-1.70-blue.svg)](#minimum-supported-rust-version)
 
@@ -12,7 +12,7 @@ An `Intervals` is an ordered, non-overlapping set of `Interval`s. Sets compose v
 
 ## When to use this crate
 
-Use `interval` when you need to combine ordered interval streams while preserving the data attached to each segment: calendars, availability windows, timeline annotations, numeric domains, or other range-like datasets. It is designed for libraries and embedded/no-heap contexts that want lazy composition instead of building intermediate `Vec`s.
+Use `odsek` when you need to combine ordered interval streams while preserving the data attached to each segment: calendars, availability windows, timeline annotations, numeric domains, or other range-like datasets. It is designed for libraries and embedded/no-heap contexts that want lazy composition instead of building intermediate `Vec`s.
 
 ## Features
 
@@ -25,7 +25,7 @@ Use `interval` when you need to combine ordered interval streams while preservin
 ## Example
 
 ```rust
-use interval::*;
+use odsek::*;
 
 let ia = Interval::new(EndpointOC::Closed(1), EndpointOC::Closed(3), "A");
 let ib = Interval::new(EndpointOC::Open(2),   EndpointOC::Open(4),   "B");
